@@ -1,5 +1,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import siteConfig from "./site.config.json";
+
+const canonicalHost = new URL(siteConfig.productionOrigin).hostname;
 
 export default defineConfig({
   plugins: [react(), {
@@ -20,7 +23,7 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,
-    allowedHosts: ["pops.spruked.com"],
+    allowedHosts: [canonicalHost],
     fs: {
       deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.local/**", "**/.venv-customer/**", "**/.venv-orb/**", "**/backend/**"]
     },
@@ -44,7 +47,7 @@ export default defineConfig({
     port: 18030,
     strictPort: true,
     allowedHosts: [
-      "pops.spruked.com",
+      canonicalHost,
       "popsproof.com",
       "www.popsproof.com",
       "popsmatter.com",

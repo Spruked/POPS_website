@@ -20,14 +20,14 @@ export default function DownloadPage() {
   return (
     <LaunchPage
       title="POPS Access | POPS Desktop for Windows, Android Testing & iOS Plans"
-      description="Compare POPS applications, the $99 POPS Desktop for Windows offer, Windows assistance routes, and separate lifetime membership. Purchasing opens after release preparation."
+      description="Compare POPS applications, the $99 POPS Desktop for Windows offer, the limited Android testing opportunity, planned iOS access, and separate lifetime membership. Purchasing opens after release preparation."
       path="/access"
       eyebrow="POPS applications & access"
       heading="We’re Excited to Bring P.O.P.S. to More Families."
       intro="We’re proud to introduce a practical way to bring parenting-time records together. Explore the Windows application, discover our Android testing program, and see what’s planned for iPhone."
     >
       <StatusNote>
-        Explore POPS for Windows, see the demonstration, and review the current release path. Purchases and installer delivery will open after final release preparation. The completed Android app is included with a desktop purchase as soon as Google Play testing is complete. iOS remains planned.
+        Explore POPS for Windows, see the demonstration, and review the current release path. Purchases and installer delivery will open after final release preparation. The completed Android app is included with a desktop purchase as soon as Google Play testing is complete. A separate twenty-person Android testing offer includes complimentary Android and Windows access for selected participants who provide meaningful feedback. <Link to="/beta-signup">Read the offer details</Link>.
       </StatusNote>
 
       <section id="platforms" className="launch-section" aria-labelledby="platforms-title">
@@ -50,7 +50,8 @@ export default function DownloadPage() {
           <article className="launch-card">
             <span className="mono">iOS · Planned</span>
             <h3>POPS for iPhone</h3>
-            <p>POPS for iPhone is on the roadmap. Release timing and options will be announced when confirmed.</p>
+            <p>POPS for iPhone is planned. The founder has communicated an expectation that it follows Android within a few weeks, subject to readiness; no release date or entitlement is guaranteed.</p>
+            <Link className="btn btn-ghost" to="/ios">Read the iOS plan</Link>
           </article>
         </div>
       </section>

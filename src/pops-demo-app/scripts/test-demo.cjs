@@ -8,7 +8,8 @@ const screens=['dashboard','dossier','relationships','incident','evidence','time
 const results={status:'running',mode,origin,checks:[],pointers:[],modelReplies:[],errors:[],forbiddenRequests:[],speech:'Actual Qwen WAV decoding/playback at every desktop stop and the first tablet/mobile stop; other responsive stops use real muted reading-time progression. Clips seek near their end for regression timing. Recognition input is simulated. Browser speech synthesis is a failure sentinel and must never be called.',audio:[]};
 fs.writeFileSync(path.join(out,'test-results.json'),JSON.stringify(results,null,2)+'\n');
 (async()=>{
- const browser=await chromium.launch(process.env.PLAYWRIGHT_CHANNEL==='chromium'?{}:{channel:process.env.PLAYWRIGHT_CHANNEL||'chrome'});
+ const browserOptions=process.env.PLAYWRIGHT_CHANNEL?{channel:process.env.PLAYWRIGHT_CHANNEL}:{};
+ const browser=await chromium.launch(browserOptions);
  async function newPage(width){
   const context=await browser.newContext({viewport:{width,height:1100}});
   await context.addInitScript(()=>{

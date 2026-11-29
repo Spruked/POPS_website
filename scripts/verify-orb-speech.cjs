@@ -3,7 +3,8 @@ const {installVoiceInput,voiceQuestion}=require('./orb-browser-voice.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const output='docs/launch/qwen-validation';fs.mkdirSync(output,{recursive:true});
 (async()=>{
- const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||'chrome'});
+ const browserOptions=process.env.PLAYWRIGHT_CHANNEL?{channel:process.env.PLAYWRIGHT_CHANNEL}:{};
+ const browser=await chromium.launch(browserOptions);
  const context=await browser.newContext({viewport:{width:1440,height:1100}}),errors=[];
  await context.addInitScript(()=>{
   sessionStorage.setItem('pops:startup-splash-seen','1');window.__audio=[];window.__urls=new Set();window.__fallbacks=[];

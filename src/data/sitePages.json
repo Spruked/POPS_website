@@ -20,6 +20,11 @@
     "indexable": true
   },
   {
+    "path": "/ios",
+    "intent": "Understand the planned iOS application and availability updates",
+    "indexable": true
+  },
+  {
     "path": "/how-you-use-it",
     "intent": "Learn the event-to-record workflow",
     "indexable": true
@@ -55,6 +60,11 @@
     "indexable": true
   },
   {
+    "path": "/beta-signup",
+    "intent": "Apply for the limited twenty-person Android testing offer",
+    "indexable": true
+  },
+  {
     "path": "/early-adopters",
     "intent": "Understand first-100 paid customer program",
     "indexable": true
@@ -85,9 +95,15 @@
     "indexable": true
   },
   {
-    "path": "/attorney-referral",
+    "path": "/noted-counsel",
     "intent": "Understand Noted Counsel merit recognition",
     "indexable": true
+  },
+  {
+    "path": "/attorney-referral",
+    "kind": "redirect",
+    "redirectTo": "/noted-counsel",
+    "indexable": false
   },
   {
     "path": "/declaration",
@@ -145,6 +161,11 @@
     "indexable": false
   },
   {
+    "path": "/not-found",
+    "intent": "Unknown route recovery experience",
+    "indexable": false
+  },
+  {
     "path": "/account/profile",
     "intent": "Private customer profile, preferences or administration",
     "indexable": false
@@ -163,5 +184,26 @@
     "path": "/account/email/verify",
     "intent": "Private customer profile, preferences or administration",
     "indexable": false
+  },
+  {
+    "path": "/pricing",
+    "intent": "Legacy pricing alias",
+    "indexable": false,
+    "kind": "redirect",
+    "redirectTo": "/access"
+  },
+  {
+    "path": "/download",
+    "intent": "Legacy download alias",
+    "indexable": false,
+    "kind": "redirect",
+    "redirectTo": "/access"
+  },
+  {
+    "path": "/contact",
+    "intent": "Legacy contact alias",
+    "indexable": false,
+    "kind": "redirect",
+    "redirectTo": "/support"
   }
 ]

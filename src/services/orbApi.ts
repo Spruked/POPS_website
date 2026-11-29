@@ -1,4 +1,5 @@
 import {orbPost,orbAudio} from '../orb/visitorSession';
+import { readOrbJson } from '../orb/orbErrors';
 import type {OrbAction} from '../orb/visitorSession';
 export interface OrbCognitivePulse {
   cognitive_mode: string;
@@ -69,12 +70,7 @@ export interface OrbToolsCatalog {
 }
 
 async function parseOrbResponse(response: Response): Promise<OrbResponse> {
-  if (!response.ok) {
-    const message = await response.text();
-    throw new Error(message || `ORB request failed with ${response.status}`);
-  }
-
-  return response.json() as Promise<OrbResponse>;
+  return readOrbJson<OrbResponse>(response, 'Pops could not complete that request. Please try again.');
 }
 
 export async function sendWebsiteOrbAudio(blob: Blob): Promise<OrbResponse> {

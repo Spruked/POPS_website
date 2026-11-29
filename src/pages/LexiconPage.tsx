@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { useMemo, useState } from "react";
-import PageSeo from "../components/PageSeo";
+import PageSeo, { absoluteSiteUrl } from "../components/PageSeo";
 import {
   WEBSITE_LEXICON,
   WEBSITE_LEXICON_RULES,
@@ -50,10 +50,14 @@ export default function LexiconPage() {
     ? selectedEntry.metaDescription
     : "Search the POPS Lexicon for plain-English courtroom terms, evidence language, factual rewrite guidance, and court-safe recordkeeping explanations.";
 
-  const path = selectedEntry ? `/lexicon/${selectedEntry.slug}` : "/lexicon";
+  const path = selectedEntry
+    ? `/lexicon/${selectedEntry.slug}`
+    : slug
+      ? `/lexicon/${slug}`
+      : "/lexicon";
 
   const image = selectedEntry
-    ? `https://pops.spruked.com/og/lexicon-${selectedEntry.slug}.svg`
+    ? absoluteSiteUrl(`/og/lexicon-${selectedEntry.slug}.svg`)
     : undefined;
 
   const filteredEntries = useMemo(() => {
@@ -129,6 +133,33 @@ export default function LexiconPage() {
     "court_procedure",
     "constitutional",
   ];
+
+  if (slug && !selectedEntry) {
+    return (
+      <div className="document-page">
+        <PageSeo
+          title="POPS Lexicon Term Not Found"
+          description="The requested POPS Lexicon term could not be found."
+          path={path}
+          indexable={false}
+        />
+        <section className="document-hero">
+          <img src="/popsbadge.png" alt="POPS badge" className="document-crest" />
+          <span className="mono">POPS Lexicon</span>
+          <h1>Term not found</h1>
+          <p>
+            That Lexicon entry is not available. Return to the full guide to
+            search the current terms.
+          </p>
+        </section>
+        <section className="document-body">
+          <Link to="/lexicon" className="inline-link">
+            ← Return to the POPS Lexicon
+          </Link>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="document-page">

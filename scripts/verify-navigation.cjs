@@ -6,7 +6,8 @@ const expected=['Home','Windows','Android','Demo','Beta','Pricing','Sign In'];
 const secondary=['About / Our Mission','Declaration','Pledge','Lexicon','Early Adopters','How It Works','Installation','FAQs','Contact & Support','Policies & Procedures','Terms of Service','Privacy Notice'];
 const dir='docs/launch/screenshots';
 (async()=>{
- const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||'chrome'});
+ const browserOptions=process.env.PLAYWRIGHT_CHANNEL?{channel:process.env.PLAYWRIGHT_CHANNEL}:{};
+ const browser=await chromium.launch(browserOptions);
  const context=await browser.newContext();await context.addInitScript(()=>sessionStorage.setItem('pops:startup-splash-seen','1'));
  const page=await context.newPage(),results=[];
  try{

@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import siteConfig from "../../site.config.json";
 
 interface PageSeoProps {
   title: string;
@@ -8,7 +9,12 @@ interface PageSeoProps {
   indexable?: boolean;
 }
 
-const SITE_URL = "https://pops.spruked.com";
+const SITE_URL = siteConfig.productionOrigin.replace(/\/$/, "");
+
+export function absoluteSiteUrl(path: string) {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `${SITE_URL}${normalizedPath}`;
+}
 
 function breadcrumbName(segment: string) {
   return decodeURIComponent(segment)
@@ -17,8 +23,8 @@ function breadcrumbName(segment: string) {
 }
 
 export default function PageSeo({ title, description, path, image, indexable = true }: PageSeoProps) {
-  const canonicalUrl = `${SITE_URL}${path}`;
-  const imageUrl = image || `${SITE_URL}/popsbanner1600.png`;
+  const canonicalUrl = absoluteSiteUrl(path);
+  const imageUrl = image ? (image.startsWith("http") ? image : absoluteSiteUrl(image)) : absoluteSiteUrl(siteConfig.socialImagePath);
   const pathSegments = path.split("/").filter(Boolean);
   const breadcrumbs = [
     {
@@ -31,7 +37,7 @@ export default function PageSeo({ title, description, path, image, indexable = t
       "@type": "ListItem",
       position: index + 2,
       name: index === pathSegments.length - 1 ? title.split("|")[0].trim() : breadcrumbName(segment),
-      item: `${SITE_URL}/${pathSegments.slice(0, index + 1).join("/")}`,
+      item: absoluteSiteUrl(`/${pathSegments.slice(0, index + 1).join("/")}`),
     })),
   ];
   const schema = {
@@ -42,14 +48,14 @@ export default function PageSeo({ title, description, path, image, indexable = t
         "@id": `${SITE_URL}/#organization`,
         name: "P.O.P.S. - Proof of Presence System",
         url: SITE_URL,
-        logo: `${SITE_URL}/popsbadge.png`,
+        logo: absoluteSiteUrl("/popsbadge.png"),
       },
       {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         name: "P.O.P.S.",
         url: SITE_URL,
-        description: "Proof of Presence System: a local-first evidence and records platform for fathers.",
+        description: "Proof of Presence System: a local-first records and documentation platform for parents.",
         inLanguage: "en-US",
         publisher: { "@id": `${SITE_URL}/#organization` }
       },
@@ -88,6 +94,7 @@ export default function PageSeo({ title, description, path, image, indexable = t
       <meta name="description" content={description} />
       <meta name="author" content="P.O.P.S. - Proof of Presence System" />
       <meta name="robots" content={indexable ? "index, follow, max-image-preview:large" : "noindex, nofollow"} />
+      <meta name="googlebot" content={indexable ? "index, follow, max-image-preview:large" : "noindex, nofollow"} />
       <link rel="canonical" href={canonicalUrl} />
       <meta property="og:type" content="website" />
       <meta property="og:locale" content="en_US" />
@@ -97,6 +104,7 @@ export default function PageSeo({ title, description, path, image, indexable = t
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={imageUrl} />
       <meta property="og:image:alt" content="P.O.P.S. Proof of Presence System" />
+      <meta property="og:image:type" content={imageUrl.endsWith(".svg") ? "image/svg+xml" : "image/png"} />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:url" content={canonicalUrl} />
       <meta name="twitter:title" content={title} />

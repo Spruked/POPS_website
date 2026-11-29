@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { LaunchPage, ContentSection as Section } from '../components/LaunchContent';
+import { LaunchPage, ContentSection as Section, StatusNote } from '../components/LaunchContent';
 import { CustomerField, FormFeedback, Honeypot } from '../components/CustomerForms';
 import { CustomerError, customerPost } from '../services/customerApi';
 import { trackTikTokBetaPageView, trackTikTokBetaFormAttempt, trackTikTokBetaSignup } from '../services/tiktokPixel';
@@ -47,16 +47,21 @@ export default function BetaSignupPage() {
   }
 
   return <LaunchPage
-    title="POPS Beta Tester Signup | Join Android Testing"
-    description="Apply to participate in POPS Proof of Presence beta testing."
+    title="POPS Android Testing Offer | 20 Complimentary Places"
+    description="Express interest in one of twenty complimentary POPS Android testing places, including complimentary Windows desktop access for selected participants who test and provide meaningful feedback."
     path="/beta-signup"
-    eyebrow="POPS • Android beta registration"
-    heading="Help Us Put POPS to the Test"
-    intro="We're inviting Android users to help test POPS, a Proof of Presence application designed to help parents organize their records and document important events. Tell us how to reach you and we'll contact selected testers with instructions."
+    eyebrow="POPS • Twenty-person Android testing offer"
+    heading="Help us test the Android application."
+    intro="We are inviting interested mothers and fathers to express interest in a limited twenty-person Android testing offer. Selected participants receive complimentary Android access and complimentary Windows desktop access in return for testing the application and providing meaningful feedback."
   >
+    <StatusNote>There are twenty places in this specific offer. Applying does not guarantee acceptance, create a license, or promise a release date. We will contact selected testers with the build, instructions, known limitations, and participation terms.</StatusNote>
+    <Section id="beta-offer" title="What this offer includes">
+      <ul><li>Complimentary access to the Android application for selected testers.</li><li>Complimentary access to the Windows desktop application for the selected testers.</li><li>A clear expectation that participants test the supplied application and provide useful feedback.</li></ul>
+      <p>This offer is separate from general beta interest and the first-100 paid-customer program. It does not require a purchase, does not award a first-100 position, and does not create a right to future upgrades or additional platform licenses.</p>
+    </Section>
     <Section id="beta-signup" title="Register your interest">
       <p>Registration is an expression of interest, not a guaranteed invitation. Please do not submit any private family records, court documents, or information about children.</p>
-      <p>Questions about beta testing? Email <a href="mailto:betatesters@popsproof.com">betatesters@popsproof.com</a>. The registration form below is still the way to join the interest list.</p>
+      <p>Questions about testing? Email <a href="mailto:betatesters@popsproof.com">betatesters@popsproof.com</a>. The registration form below is the way to express interest. Please provide only contact and general platform information; never send family evidence, court documents, private messages, or child information.</p>
       <form className="launch-form" onSubmit={submit} aria-busy={busy}>
         <CustomerField name="name" label="Full name" autoComplete="name" maxLength={100} required errors={errors} />
         <CustomerField name="email" label="Email address" type="email" autoComplete="email" required errors={errors} />

@@ -2,11 +2,13 @@ import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, extname, dirname, sep } from 'node:path';
+import { absoluteUrl, privateRoutes, publicRoutes, siteConfig, sitePages } from './site-registry.mjs';
 const root=resolve('dist'), template=readFileSync(resolve(root,'index.html'),'utf8');
-const pages=JSON.parse(readFileSync('src/data/sitePages.json','utf8')).filter(p=>p.indexable);
 const xml=readFileSync('public/sitemap.xml','utf8');
-const publicRoutes=[...xml.matchAll(/<loc>https:\/\/pops\.spruked\.com([^<]*)<\/loc>/g)].map(match=>match[1]||'/');
-const privateRoutes=JSON.parse(readFileSync('src/data/sitePages.json','utf8')).filter(page=>!page.indexable).map(page=>page.path);
+const sitemapRoutes=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match)=>new URL(match[1]).pathname);
+if(JSON.stringify(sitemapRoutes)!==JSON.stringify(publicRoutes))throw Error('Sitemap routes diverge from the authoritative site registry. Run npm run sitemap.');
+for(const route of publicRoutes){if(new URL(absoluteUrl(route)).origin!==siteConfig.productionOrigin)throw Error(`Non-canonical sitemap route: ${route}`);}
+const pages=sitePages.filter((page)=>(page.kind||'page')==='page'&&page.indexable);
 const routes=[...publicRoutes,...privateRoutes];
 const types={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.xml':'application/xml','.txt':'text/plain'};
 const server=createServer((request,response)=>{
@@ -20,7 +22,8 @@ const server=createServer((request,response)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 try{
- browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||'chrome'});
+ const browserOptions=process.env.PLAYWRIGHT_CHANNEL?{channel:process.env.PLAYWRIGHT_CHANNEL}:{};
+ browser=await chromium.launch(browserOptions);
  const page=await browser.newPage();
  await page.addInitScript(()=>sessionStorage.setItem('pops:startup-splash-seen','1'));
  const origin=`http://127.0.0.1:${server.address().port}`;

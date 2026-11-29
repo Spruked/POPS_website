@@ -15,17 +15,17 @@ function ResearchNavigation({ current }: { current: "custody" | "parentage" }) {
 }
 
 function SourcesNote() {
-  return <p className="missouri-source-note">Research checked November 1, 2026 against the linked Missouri Revisor of Statutes and court opinions. Statutes and case law can change; check the current text and subsequent history before relying on a decision.</p>;
+  return <p className="missouri-source-note">Research checked November 28, 2026 against the linked Missouri Revisor of Statutes and court opinions. This is general educational information, not legal advice. Statutes and case law can change; check the current text, local rules, and subsequent history before relying on a decision.</p>;
 }
 
 export function MissouriCustodyPage() {
   return <LaunchPage
-    title="Missouri Fathers’ Rights: Custody Law & Selected Decisions | P.O.P.S."
+    title="Missouri Parenting-Time Law & Selected Decisions | P.O.P.S."
     description="An educational overview of Missouri’s parenting-time presumption, custody factors, written findings, and selected Missouri appellate decisions."
     path="/missouri-fathers-rights"
     eyebrow="Missouri family-law research · Part 1 of 2"
     heading="Missouri Custody Law and Selected Decisions"
-    intro="A source-linked overview of Missouri custody law, the equal or approximately equal parenting-time presumption, and selected court decisions. The statutes apply to parents without regard to gender; individual outcomes depend on the facts and current law."
+    intro="A source-linked overview of Missouri custody law, the equal or approximately equal parenting-time presumption, and selected court decisions. The statutes apply to parents without regard to gender; individual outcomes depend on the facts, current law, and the court."
   >
     <ResearchNavigation current="custody" />
     <Section id="missouri-custody-presumption" title="The parenting-time presumption">
@@ -87,7 +87,7 @@ export function MissouriCustodyPage() {
 
 export function MissouriParentagePage() {
   return <LaunchPage
-    title="Missouri Fathers’ Rights: Paternity & Parenting-Time Enforcement | P.O.P.S."
+    title="Missouri Parentage & Parenting-Time Enforcement | P.O.P.S."
     description="An educational guide to Missouri paternity establishment, parenting-time enforcement, modification, relocation notice, and related parental protections."
     path="/missouri-fathers-rights/paternity-enforcement"
     eyebrow="Missouri family-law research · Part 2 of 2"

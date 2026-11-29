@@ -1,0 +1,55 @@
+{
+  "lastReviewed": "2026-11-28",
+  "product": {
+    "name": "P.O.P.S.",
+    "meaning": "Proof of Presence System",
+    "audience": "Parents who want a more organized, factual record of their involvement and related documentation"
+  },
+  "platforms": {
+    "windows": {
+      "status": "published-offer",
+      "price": "$99.00 one time",
+      "includes": ["Windows desktop application license", "lifetime POPS Membership"],
+      "availability": "Purchase and official installer delivery open after final release preparation and terms review"
+    },
+    "android": {
+      "status": "completing-google-play-testing",
+      "availability": "Restricted testing until the approved Google Play release",
+      "relationship": "Android access is included with a POPS desktop purchase after Google Play testing is complete"
+    },
+    "ios": {
+      "status": "planned",
+      "availability": "No public release date or purchase entitlement has been announced"
+    }
+  },
+  "membership": {
+    "price": "$12.99 one time",
+    "description": "Separate lifetime community membership; not an application license",
+    "includedWithWindows": true
+  },
+  "programs": {
+    "complimentaryAndroidOffer": {
+      "capacity": 20,
+      "status": "recruiting-interest",
+      "benefits": ["complimentary Android application access", "complimentary Windows desktop application access"],
+      "responsibilities": ["test the Android application", "provide meaningful feedback"],
+      "eligibility": "Open to interested mothers and fathers; submitting interest does not guarantee acceptance"
+    },
+    "generalBeta": {
+      "targetActiveParticipants": 50,
+      "status": "interest-list",
+      "description": "A broader testing-interest program with invitations and access terms supplied separately"
+    },
+    "earlyAdopters": {
+      "target": 100,
+      "status": "not-open",
+      "description": "First-100 qualifying paid customers; benefits and qualification rules will be published before enrollment"
+    }
+  },
+  "boundaries": [
+    "The website demonstration uses fictional records and is not the installed Windows application.",
+    "Checkout is disabled and a saved cart is not an order, payment, license, or reservation.",
+    "A cryptographic hash can show that compared file bytes are unchanged; it does not independently prove truth, authorship, timing, or legal admissibility.",
+    "POPS is not a law firm, legal advice service, surveillance platform, or guarantee of a court result."
+  ]
+}

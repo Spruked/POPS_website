@@ -2,7 +2,8 @@ const {chromium}=require('playwright');
 const {voiceQuestion}=require('./orb-browser-voice.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{
- const browser=await chromium.launch({channel:'chrome'}),page=await browser.newPage({viewport:{width:1440,height:1000}}),checks=[],requests=[],errors=[];
+ const browserOptions=process.env.PLAYWRIGHT_CHANNEL?{channel:process.env.PLAYWRIGHT_CHANNEL}:{};
+ const browser=await chromium.launch(browserOptions),page=await browser.newPage({viewport:{width:1440,height:1000}}),checks=[],requests=[],errors=[];
  await page.addInitScript(()=>{
   sessionStorage.setItem('pops:startup-splash-seen','1');window.__audio=[];window.__recognitions=[];
   const Audio=window.Audio;window.Audio=function(src){const a=new Audio(src);window.__audio.push(a);return a;};window.Audio.prototype=Audio.prototype;

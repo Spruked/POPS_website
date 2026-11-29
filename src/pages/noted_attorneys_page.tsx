@@ -7,7 +7,7 @@ export default function NotedAttorneysPage() {
       <PageSeo
         title="POPS Noted Counsel | Merit Recognition"
         description="POPS Noted Counsel is a positive-only merit recognition page for attorneys recognized by POPS users for professional, respectful, and useful help."
-        path="/attorney-referral"
+        path="/noted-counsel"
       />
       <section className="section">
         <div className="container" style={{ maxWidth: 980 }}>
@@ -123,7 +123,7 @@ export default function NotedAttorneysPage() {
                 Back to Landing
               </Link>
 
-              <Link to="/pricing" className="btn btn-primary">
+              <Link to="/access" className="btn btn-primary">
                 Get POPS
               </Link>
             </div>

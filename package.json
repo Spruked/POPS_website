@@ -6,10 +6,11 @@
   "scripts": {
     "dev": "vite",
     "dev:backend": "uvicorn backend.main:app --host 0.0.0.0 --port 8787",
-    "build": "node scripts/generate-sitemap.mjs && tsc && vite build",
+    "build": "node scripts/generate-sitemap.mjs && node scripts/verify-seo.mjs && tsc && vite build",
     "preview": "vite preview",
     "dev:customers": "powershell -NoProfile -ExecutionPolicy Bypass -File ./start-customer-dev.ps1",
     "sitemap": "node scripts/generate-sitemap.mjs",
+    "test:seo": "node scripts/verify-seo.mjs",
     "build:crawl": "npm run build && node scripts/prerender.mjs",
     "test:browser": "node scripts/verify-launch.cjs",
     "test:customers": "node scripts/test-python.mjs customer",

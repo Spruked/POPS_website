@@ -26,6 +26,7 @@ import { AndroidPage, EarlyAdoptersPage, InstallationPage, FaqPage, NotFoundPage
 import { BetaPage, SupportPage } from "./pages/ParticipationPages";
 import BetaSignupPage from "./pages/BetaSignupPage";
 import { MissouriCustodyPage, MissouriParentagePage } from "./pages/MissouriFamilyLawPages";
+import IosPage from "./pages/IosPage";
 
 function App() {
   return (
@@ -42,6 +43,7 @@ function App() {
           <Route path="/product-demo" element={<ProductDemoPage />} />
           <Route path="/desktop-app" element={<DesktopAppPage />} />
           <Route path="/android" element={<AndroidPage />} />
+          <Route path="/ios" element={<IosPage />} />
           <Route path="/beta" element={<BetaPage />} />
           <Route path="/beta-signup" element={<BetaSignupPage />} />
           <Route path="/early-adopters" element={<EarlyAdoptersPage />} />
@@ -56,7 +58,8 @@ function App() {
           <Route path="/download" element={<Navigate to="/access" replace />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="/attorney-referral" element={<NotedAttorneysPage />} />
+          <Route path="/attorney-referral" element={<Navigate to="/noted-counsel" replace />} />
+          <Route path="/noted-counsel" element={<NotedAttorneysPage />} />
           <Route path="/counsel-handoff" element={<CounselHandoffPage />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/account" element={<AccountPortalPage />} />

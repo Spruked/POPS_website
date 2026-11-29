@@ -75,6 +75,9 @@ export default function AboutPage() {
             P.O.P.S. - Proof of Presence System is not a support group. It is a support machine.
             It was built for the father who is being denied access to his child and needs to move through the system with discipline, proof, and restraint.
           </p>
+          <p>
+            That founding purpose remains fatherhood-centered, while the product and its testing opportunities are available to mothers and fathers who need a more organized record.
+          </p>
         </div>
       </section>
 

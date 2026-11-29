@@ -67,11 +67,11 @@ function glowFromPulse(response: OrbResponse | null) {
 }
 
 function speechBubbleText(response: OrbResponse | null) {
-  const text = response?.spoken_output?.replace(/\s+/g, " ").trim();
+  const text = response?.spoken_output?.replace(/\\</g, "<").replace(/\s+/g, " ").trim();
   if (!text) return null;
   const statusOnly = new Set(["READY", "CHECKING", "LISTENING", "SPEAKING", "IDLE"]);
   if (statusOnly.has(text.toUpperCase())) return null;
-  if (/(<!doctype|<html\b|<head\b|<body\b|<pre\b|<!--\[if|&lt;!doctype|&lt;html\b)/i.test(text)) return null;
+  if (/(<!doctype|<html|<head|<body|<pre|cf-error|cf-footer|cloudflare\.com|502|bad gateway|stack trace|traceback)/i.test(text)) return null;
   return text.length > 180 ? `${text.slice(0, 177)}...` : text;
 }
 

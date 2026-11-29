@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "src/orb/WebsiteFloatingOrb.tsx",
-      "sha256LF": "eea4e4f7a0eb2ff8f880011c6b442bc780634ecb427839dda6a15b06f174ad65"
+      "sha256LF": "1a87efca2461692a79abff3a1f7506233af97b293028596f19c95a32e856d0e6"
     },
     {
       "path": "src/orb/WebsiteOrbPointerOverlay.tsx",
@@ -23,7 +23,7 @@
     },
     {
       "path": "src/services/orbApi.ts",
-      "sha256LF": "abb8abcc31a2572547a0bbcc834959b5ad4556b0573f9c1eb9bdba77d13d6d03"
+      "sha256LF": "fa678d28a46b098deefd3a4d6c98f7b366f68136074b0f78b2bebe4fd4318a76"
     }
   ]
 }

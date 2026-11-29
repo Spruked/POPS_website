@@ -30,8 +30,8 @@ export default function HomePage() {
   return (
     <div>
       <PageSeo
-        title="POPS | Proof of Presence System for Fathers"
-        description="POPS helps fathers organize records of parenting-time involvement. Explore the POPS Desktop for Windows app, Android Google Play testing, and planned iOS application."
+        title="POPS | Proof of Presence System for Parents"
+        description="POPS helps parents organize factual records of parenting-time involvement. Explore the Windows application, Android testing offer, planned iOS application, and practical recordkeeping workflow."
         path="/"
       />
 
@@ -50,7 +50,7 @@ export default function HomePage() {
           </h1>
 
           <p className="hero-subtitle">
-            We’re excited to introduce Proof of Presence, a new way to bring your parenting-time records together. Capture important moments, organize supporting material, and build a chronological history you can revisit with confidence. Discover the POPS Windows experience, see it in action, and join us as the mobile editions take shape.
+            We’re excited to introduce Proof of Presence, a new way for parents to bring parenting-time records together. Capture important moments, organize supporting material, and build a chronological history you can revisit with confidence. Discover the POPS Windows experience, see it in action, and join us as the mobile editions take shape.
           </p>
 
           <div className="hero-actions">
@@ -97,9 +97,10 @@ export default function HomePage() {
           <span className="mono">Android testing · Beta recruitment</span>
           <h2 id="home-beta-opportunity-title">We’re Excited to Invite You In</h2>
           <h3>Help Shape the Future of P.O.P.S.</h3>
-          <p>We're inviting <strong>20 Android testers and up to 50 beta testers</strong> to help us evaluate, refine, and prepare P.O.P.S. for its wider release.</p>
+          <p>We're inviting <strong>20 Android testers for a complimentary access offer</strong> and up to 50 participants for the broader beta interest program.</p>
           <p>Your participation is an opportunity to experience the system firsthand, provide meaningful feedback, and help shape a product built to make a difference for parents and families.</p>
           <p><strong>Watch the video to learn about the opportunity and how you can get involved.</strong></p>
+          <div className="hero-actions"><Link to="/beta-signup" className="btn btn-primary">Apply for the 20-person offer</Link><Link to="/beta" className="btn btn-ghost">Join general beta interest</Link></div>
         </div>
       </section>
 
@@ -127,7 +128,7 @@ export default function HomePage() {
               <span className="mono">iOS · Planned</span>
               <h3>POPS for iPhone</h3>
               <p>POPS for iPhone is planned. Follow product updates as the mobile family grows.</p>
-              <Link to="/access#platforms" className="btn btn-ghost">View platform plans</Link>
+              <Link to="/ios" className="btn btn-ghost">View iOS plan</Link>
             </article>
           </div>
         </div>
@@ -138,8 +139,8 @@ export default function HomePage() {
           <p>A missed exchange is more than a date on a calendar. There may be an unanswered message, a receipt from the trip, a photo, or a note about what you personally observed. When those pieces stay scattered, preparing for a conversation means searching again and relying on memory.</p>
           <p>P.O.P.S. — Proof of Presence System — helps organize a parent’s record of involvement: record an event, preserve supporting material, and review a chronological history in context. Use your organized history for personal review or conversations with a legal professional. POPS is a recordkeeping tool, not a legal decision-maker.</p>
           <blockquote className="home-record-quote">
-            <p>“The law starts you at equal time, but only once you’re in front of a judge. File, and keep the record that keeps you there.”</p>
-            <p>The record matters because the other side’s way to overcome the presumption is evidence, and a father’s dated history of showing up is the counter-evidence.</p>
+            <p>A careful record cannot decide a custody case. It can help a parent remember what happened, preserve source context, and give a legal professional a clearer starting point for review.</p>
+            <p>Missouri’s current custody statute contains a rebuttable presumption concerning equal or approximately equal parenting time; it is not an automatic schedule or a promise of a result. <a href="https://revisor.mo.gov/main/OneSection.aspx?section=452.375" target="_blank" rel="noreferrer">Read RSMo § 452.375</a>.</p>
           </blockquote>
           <div className="launch-grid">
             <div className="launch-card"><h3>Organize involvement</h3><p>Bring dates, event notes, people, and relevant context together for a clearer personal review.</p><Link to="/desktop-app">Explore POPS Desktop for Windows</Link></div>
@@ -157,7 +158,7 @@ export default function HomePage() {
           <p>POPS helps organize the evidence and context you provide. Legal conclusions and court decisions remain with the appropriate professionals and authorities.</p>
         </ContentSection>
         <ContentSection id="home-participate" title="We’d Love for You to Be Part of P.O.P.S.">
-          <p>POPS Desktop Access is the published $99 one-time Windows desktop license and includes lifetime POPS Membership and the Android app upon completion of Google Play testing. Our Pay What You Can option is designed to let fathers create an account and contribute any amount greater than zero. When you can, pay it forward by sponsoring another father. Enrollment will open with the purchase process. The desktop purchase includes the completed Android app once Google Play testing is complete. iOS remains a separate future release. Purchase and fulfillment options will open with the verified release. Until then, you can explore the offers and save a selection for reference.</p>
+          <p>POPS Desktop Access is the published $99 one-time Windows desktop license and includes lifetime POPS Membership. Android access is included after Google Play testing is complete. Our founding purpose is fatherhood-centered, while the software and current testing opportunities are open to mothers and fathers. The Pay What You Can and sponsor programs are planned access paths, not active payment flows. iOS remains a separate planned release. Until purchase and fulfillment open with verified release details, you can explore the offers and save a selection for reference.</p>
           <StatusNote>We are seeking interest toward 50 active beta participants. The founding-customer program targets the first 100 qualifying paying customers, with special benefits still awaiting approval. Neither a signup nor a saved cart reserves paid-customer status.</StatusNote>
           <LaunchLinks/>
         </ContentSection>
