@@ -25,6 +25,11 @@
     "indexable": true
   },
   {
+    "path": "/app-privacy",
+    "intent": "Read privacy terms for POPS applications",
+    "indexable": true
+  },
+  {
     "path": "/how-you-use-it",
     "intent": "Learn the event-to-record workflow",
     "indexable": true

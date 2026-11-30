@@ -27,6 +27,7 @@ import { BetaPage, SupportPage } from "./pages/ParticipationPages";
 import BetaSignupPage from "./pages/BetaSignupPage";
 import { MissouriCustodyPage, MissouriParentagePage } from "./pages/MissouriFamilyLawPages";
 import IosPage from "./pages/IosPage";
+import AppPrivacyPage from "./pages/AppPrivacyPage";
 
 function App() {
   return (
@@ -43,6 +44,7 @@ function App() {
           <Route path="/desktop-app" element={<DesktopAppPage />} />
           <Route path="/android" element={<AndroidPage />} />
           <Route path="/ios" element={<IosPage />} />
+          <Route path="/app-privacy" element={<AppPrivacyPage />} />
           <Route path="/beta" element={<BetaPage />} />
           <Route path="/beta-signup" element={<BetaSignupPage />} />
           <Route path="/early-adopters" element={<EarlyAdoptersPage />} />

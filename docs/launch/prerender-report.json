@@ -3,7 +3,7 @@
     {
       "path": "/",
       "kind": "public",
-      "bytes": 29119
+      "bytes": 29526
     },
     {
       "path": "/about",
@@ -24,6 +24,11 @@
       "path": "/ios",
       "kind": "public",
       "bytes": 15592
+    },
+    {
+      "path": "/app-privacy",
+      "kind": "public",
+      "bytes": 16852
     },
     {
       "path": "/how-you-use-it",
@@ -198,7 +203,7 @@
     {
       "path": "/cart",
       "kind": "signed-out-noindex-shell",
-      "bytes": 13383
+      "bytes": 13527
     },
     {
       "path": "/checkout",
@@ -231,5 +236,5 @@
       "bytes": 14782
     }
   ],
-  "publicPageDefinitions": 26
+  "publicPageDefinitions": 27
 }
