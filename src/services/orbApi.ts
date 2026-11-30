@@ -19,6 +19,8 @@ export interface OrbResponse {
   speech_id?: string | null;
   action?:OrbAction;
   development_only?:boolean;
+  tool_call?: {name:string;arguments:Record<string,unknown>} | null;
+  tool_result?: {execution_status:string;request_id?:string;browser_dispatch?:Record<string,unknown>;[key:string]:unknown} | null;
 }
 
 export interface OrbCapabilities {

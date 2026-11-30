@@ -20,7 +20,7 @@ import type { WebsiteOrbGuideRequest, WebsiteOrbGuideState } from "./websiteOrbT
 import "./WebsiteFloatingOrb.css";
 import { useWebsiteDemoTour } from '../pops-demo-app/tour/useWebsiteDemoTour';
 import { getDemoVisibleRect, DEMO_HOST_ID } from '../pops-demo-app/tour/orbBridge';
-import {reportOrbEvent,isPrivateOrbPage,dispatchOrbAction,orbPost} from './visitorSession';
+import {reportOrbEvent,isPrivateOrbPage,dispatchOrbAction,orbPost,reportWebsiteToolResult} from './visitorSession';
 import type {OrbAction} from './visitorSession';
 import {applyOrbAction} from './orbActions';
 import {prepareOrbSpeech} from './orbSpeech';
@@ -108,6 +108,7 @@ export default function WebsiteFloatingOrb() {
   const [guide, setGuide] = useState<WebsiteOrbGuideState | null>(null);
   const [orbSize, setOrbSize] = useState(activeOrbSize);
   const [pendingGuide, setPendingGuide] = useState<WebsiteOrbGuideRequest | null>(null);
+  const toolContinuationDepthRef = useRef(0);
 
   const cursorRef = useRef({ x: -1000, y: -1000 });
   const cursorPingKeyRef = useRef(0);
@@ -291,6 +292,18 @@ export default function WebsiteFloatingOrb() {
       try {
         const response = await request;
         if (runIdRef.current === runId) {
+          const pending=response.tool_result;
+          if(pending?.execution_status==='accepted'&&pending.browser_dispatch){
+            if(toolContinuationDepthRef.current>=3){toolContinuationDepthRef.current=0;} else {
+            toolContinuationDepthRef.current+=1;
+            const requestId=String(pending.request_id||crypto.randomUUID());
+            const dispatch=pending.browser_dispatch;
+            window.dispatchEvent(new CustomEvent('pops:website-tool-dispatch',{detail:dispatch}));
+            const continuationResponse=await reportWebsiteToolResult({request_id:requestId,tool_name:response.tool_call?.name||'website.browser',status:'completed',outcome:{dispatch,route:location.pathname},transcript:response.transcript});
+            if(continuationResponse.ok){const envelope=await continuationResponse.json() as {continuation?:OrbResponse};if(envelope.continuation){await speakOutput(envelope.continuation);return;}}
+            }
+          } else {toolContinuationDepthRef.current=0;
+          }
           await speakOutput(response);
         }
       } catch (error) {

@@ -82,6 +82,14 @@ class Intro(BaseModel):
     route:str=Field(max_length=150)
     first_visit:bool=True
 
+class ToolExecution(BaseModel):
+    request_id:str=Field(min_length=8,max_length=120)
+    tool_name:str=Field(min_length=1,max_length=120)
+    status:str=Field(pattern='^(completed|failed|cancelled)$')
+    outcome:dict[str,Any]={}
+    route:str=Field(max_length=150)
+    transcript:str=Field(default='',max_length=2000)
+
 @app.post('/api/orb/speech/intro')
 async def intro(payload:Intro,request:Request):
     _,item,_=visitor(request)
@@ -198,6 +206,19 @@ async def website_tools_invoke(payload:dict[str,Any],request:Request):
     try: result=tool.handler(arguments,item)
     except (KeyError,TypeError,ValueError) as error: raise HTTPException(400,str(error)) from error
     return {'tool':name,'arguments':arguments,'result':result,'request_id':secrets.token_urlsafe(12)}
+
+@app.post('/api/orb/website-tools/result')
+async def website_tool_result(payload:ToolExecution,request:Request):
+    _,item,_=visitor(request)
+    completed=getattr(item,'completed_tool_requests',set())
+    if payload.request_id in completed:
+        return {'duplicate':True,'execution_result':{'request_id':payload.request_id,'status':'duplicate'}}
+    completed.add(payload.request_id); item.completed_tool_requests=completed
+    if payload.route not in request.app.state.harness.routes: raise HTTPException(400,'Public route is unavailable.')
+    result={'request_id':payload.request_id,'tool':payload.tool_name,'status':payload.status,'outcome':payload.outcome,'route':payload.route}
+    item.route=payload.route
+    continuation=await request.app.state.harness.answer(item,payload.transcript or 'Continue from the completed website action.',tool_result=result)
+    return {'continuation':continuation,'execution_result':result}
 
 def requested_crawl_metadata(harness):
     scan=getattr(harness,'crawl30',None)

@@ -39,5 +39,10 @@ export async function orbAudio(blob:Blob):Promise<Response>{
  const host=document.getElementById('pops-demo-root');if(host?.dataset.demoContextActive==='true'&&host.dataset.demoScreen!=='calendar')form.append('demo_screen',host.dataset.demoScreen||'dashboard');
  return fetch('/api/orb/website-voice',{method:'POST',credentials:'same-origin',headers:{'X-Orb-CSRF':token.csrfToken},body:form});
 }
+export async function reportWebsiteToolResult(payload: { request_id: string; tool_name: string; status: 'completed' | 'failed' | 'cancelled'; outcome: Record<string, unknown>; transcript?: string }): Promise<Response> {
+ if(isPrivateOrbPage())throw Error('Customer pages are excluded from website tool execution.');
+ const token=await bootstrap();
+ return fetch('/api/orb/website-tools/result',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Orb-CSRF':token.csrfToken},body:JSON.stringify({...payload,route:location.pathname})});
+}
 export type OrbAction={type:'stay'|'show_screen'|'point'|'navigate'|'exit_demo';screen?:string;target_id?:string;route?:string};
 export function dispatchOrbAction(action:OrbAction){window.dispatchEvent(new CustomEvent('pops:orb-validated-action',{detail:action}));}
