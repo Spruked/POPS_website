@@ -202,7 +202,12 @@ def requested_crawl_metadata(harness):
 @app.post('/api/orb/website-voice')
 async def voice(request:Request):
     visitor(request)
-    if not os.getenv('FASTER_WHISPER_STT_URL'):raise HTTPException(503,'Recorded-audio transcription is not configured. Use Ask Pops or browser voice recognition; no audio was sent to an unconfigured service.')
+    stt_provider=os.getenv('ORBOT_STT_PROVIDER','voicestudio').strip().lower()
+    if stt_provider=='voicestudio':
+        stt_configured=bool(os.getenv('ORBOT_VOICESTUDIO_URL','http://127.0.0.1:3900').strip())
+    else:
+        stt_configured=bool(os.getenv('FASTER_WHISPER_STT_URL','').strip())
+    if not stt_configured:raise HTTPException(503,'Recorded-audio transcription is not configured. Use Ask Pops or browser voice recognition; no audio was sent to an unconfigured service.')
     form=await request.form()
     audio=form.get('audio')
     if not audio or not hasattr(audio,'read'):raise HTTPException(400,'No audio supplied.')

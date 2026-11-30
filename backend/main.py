@@ -348,15 +348,10 @@ async def _transcribe_with_faster_whisper(audio_bytes: bytes, filename: str, con
   else:
     raise HTTPException(status_code=502, detail=f"STT failed: {last_error}") from last_error
 
-    if not product:
-      continue
-
-    catalog_items.append({
-      "id": item.id,
-      "name": product["name"],
-      "quantity": max(1, min(int(item.quantity), 99)),
-      "price_cents": int(product["price_cents"]),
-    })
+  text = str(payload.get("text", "")).strip()
+  if not text:
+    raise HTTPException(status_code=422, detail="Voice Studio returned no transcript.")
+  return text
 
 def _local_fallback_answer(transcript: str) -> str:
   compact = " ".join(transcript.split())
