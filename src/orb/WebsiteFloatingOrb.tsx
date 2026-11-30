@@ -259,13 +259,13 @@ export default function WebsiteFloatingOrb() {
       try{
         if(response.speech_id){
           setOrbState('thinking');setVoiceStatus('Preparing Pops natural voice…');const prepared=warmedSpeech||await prepareOrbSpeech(response,request.signal);
-          if(!current()){prepared.release();return;}audio=prepared.audio;speechProvider=prepared.provider;releaseFinalRef.current=prepared.release;if(speechProvider!=='qwen'){prepared.release();voiceUnavailable();return;}
+          if(!current()){prepared.release();return;}audio=prepared.audio;speechProvider=prepared.provider;releaseFinalRef.current=prepared.release;if(!['qwen','voicestudio'].includes(speechProvider)){prepared.release();voiceUnavailable();return;}
           setLastResponse({...response,tts_provider:speechProvider,tts_error:null});
         }else if(response.tts_audio_url){audio=new Audio(response.tts_audio_url);releaseFinalRef.current=()=>{audio.onended=null;audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();};}
         else{voiceUnavailable();return;}
       }catch{if(current())voiceUnavailable();return;}
       finalAudioRef.current=audio;
-      audio.onended=finish;audio.onerror=voiceUnavailable;audio.onplaying=()=>{if(current()){setOrbState('speaking');setVoiceStatus(speechProvider==='qwen'?'Pops is speaking with Qwen TTS.':'Pops is speaking.');void followSpeechLevel(audio);}};
+      audio.onended=finish;audio.onerror=voiceUnavailable;audio.onplaying=()=>{if(current()){setOrbState('speaking');setVoiceStatus(speechProvider==='voicestudio'?'Pops is speaking.':'Pops is speaking with Qwen TTS.');void followSpeechLevel(audio);}};
       await audio.play().catch(()=>{if(current())voiceUnavailable();});
     },
     [followSpeechLevel, stopFinalAudio],
