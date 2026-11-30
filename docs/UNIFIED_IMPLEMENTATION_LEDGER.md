@@ -1,0 +1,28 @@
+# Unified Intelligent Presence — Completion Ledger
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Authoritative `main` repository | Complete | `main` is the only local and remote branch. |
+| Nemotron intelligence | Operational | `backend/orb_harness.py` uses the configured NVIDIA endpoint/model. |
+| Canonical POPS inculcation | Operational | `inculcation/POPS_Inculcation.md`; included as first system context on each inference. |
+| Crawl 30 environmental knowledge | Operational | Existing validated loader and AIMS retrieval remain active. |
+| Crawl 35 environmental knowledge | Operational | Export and supplement artifacts preserved; semantic context is retrieved by route/query. |
+| AIMS public memory | Operational | `AIMSMemorySystem`, matrix `pops_public_website`, existing `.local/orb/public-memory`. |
+| Visitor short-term memory | Operational / volatile | `ShortTermMemory` is isolated per visitor; no durable private transcript storage. |
+| Session restart recovery | Partial | Client retries a 401 and establishes a new volatile session; old in-memory turns cannot survive process loss. |
+| Voice Studio shared service | Operational | Shared endpoint and credential; Pops profile is Phil (`0c3188b8`). |
+| Nemotron tool calling | Not implemented | Current provider adapter uses validated structured JSON; native function calling has not been proven. |
+| Website MCP server/client | Blocked | No operational website-scoped MCP server exists; desktop references are intentionally not exposed. |
+| Canonical Tool Runtime / 86 capabilities | Blocked | No authoritative 86-capability registry or safe website adapter was found. |
+| MORB Pointer Runtime | Partial | Website pointer resolver/controller is operational; original MORB runtime is only in the preserved handoff, not connected. |
+| Motion Runtime | Operational (website adaptation) | `WebsiteFloatingOrb` owns movement, travel, nudge and pointing presentation. |
+| Original state machine/lifecycle/router | Reference only | CALI implementations are outside the authoritative repo and desktop-specific. |
+| Hands-free voice interaction | Partial | Browser capture and Voice Studio STT path exist; continuous VAD/echo suppression is not independently verified. |
+| Product demonstration | Operational | Existing demo/tour controller and browser validation assets remain intact. |
+| Homepage video presentation | Operational / existing | Existing homepage media and prerendered build retained. |
+| Customer data and production services | Preserved | Customer DB and services were not migrated or overwritten. |
+| End-to-end production verification | Partial | Nemotron and Voice Studio WAV paths verified; full autonomous tool/MCP lifecycle cannot be verified without the missing runtime. |
+
+## Explicit blockers
+
+The missing MCP/tool registry and original MORB/CALI runtime are architectural dependencies, not configuration defects. Importing the desktop implementation wholesale would violate the website-only authority boundary and could expose operating-system capabilities to anonymous visitors. The next safe step requires an authoritative website capability contract or explicit approval to adapt named desktop capabilities one by one.
