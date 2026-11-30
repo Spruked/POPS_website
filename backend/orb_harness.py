@@ -11,6 +11,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 import hashlib
 import json
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -103,6 +104,8 @@ class Visitor:
 class WebsiteHarness:
     def __init__(self,store:Path|None=None,catalog:dict|None=None):
         self.catalog=catalog or json.loads((ROOT/'data/orb-context/website.json').read_text(encoding='utf-8'))
+        self.inculcation=(ROOT/'inculcation/POPS_Inculcation.md').read_text(encoding='utf-8')
+        self.inculcation_sha256=hashlib.sha256(self.inculcation.encode()).hexdigest()
         self.routes={page['route'] for page in self.catalog['pages']}
         self.targets={target['id']:target for target in self.catalog['targets']}
         self.crawl30=self._load_crawl30()
@@ -379,7 +382,7 @@ class WebsiteHarness:
                     'people':[person.get('name',person.get('id','')) for person in compact_demo['people']],
                 }
             try:
-                request_payload={'messages':[{'role':'system','content':json.dumps(model_context,ensure_ascii=False)},*(history[-4:] if include_history else []),{'role':'user','content':query[:1000]}],'response_format':{'type':'json_schema','json_schema':{'name':'pops_website_response','strict':True,'schema':schema}},'temperature':.25,'max_tokens':1024 if intelligence=='nvidia' else (100 if event=='page_intro' else 180)}
+                request_payload={'messages':[{'role':'system','content':self.inculcation},{'role':'system','content':json.dumps(model_context,ensure_ascii=False)},*(history[-4:] if include_history else []),{'role':'user','content':query[:1000]}],'response_format':{'type':'json_schema','json_schema':{'name':'pops_website_response','strict':True,'schema':schema}},'temperature':.25,'max_tokens':1024 if intelligence=='nvidia' else (100 if event=='page_intro' else 180)}
                 if intelligence=='nvidia':
                     request_payload['model']=model_name
                     response=await client.post(base+'/chat/completions',json=request_payload,headers={'Authorization':f"Bearer {os.getenv('NVIDIA_API_KEY','')}"})
