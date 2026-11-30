@@ -65,7 +65,7 @@ class Event(BaseModel):
 
 class Question(BaseModel):
     model_config=ConfigDict(extra='forbid')
-    transcript:str=Field(min_length=1,max_length=2000)
+    transcript:str=Field(min_length=1,max_length=16000)
     route:str=Field(default='/',max_length=150)
     event:str='question'
     demo_screen:str|None=Field(default=None,max_length=30)

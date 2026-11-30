@@ -54,6 +54,10 @@ def registry() -> dict[str, WebsiteTool]:
         "website.demo": WebsiteTool("website.demo", "Control the public fictional product demonstration.", {"type":"object","properties":{"action":{"type":"string","enum":["start","resume","pause","exit"]},"screen":{"type":"string"}},"required":["action"],"additionalProperties":False}, _browser_dispatch("demo")),
         "website.media": WebsiteTool("website.media", "Control public video and media presentation.", {"type":"object","properties":{"action":{"type":"string","enum":["play","pause","seek"]},"seconds":{"type":"number"}},"required":["action"],"additionalProperties":False}, _browser_dispatch("media")),
         "website.speech": WebsiteTool("website.speech", "Control Pops listening or speaking state for the current visit.", {"type":"object","properties":{"action":{"type":"string","enum":["listen","stop_listening","stop_speaking"]}},"required":["action"],"additionalProperties":False}, _browser_dispatch("speech")),
+        "listening.start": WebsiteTool("listening.start", "Start browser speech recognition after visitor consent.", text, _browser_dispatch("listening.start")),
+        "listening.stop": WebsiteTool("listening.stop", "Stop active browser speech recognition.", text, _browser_dispatch("listening.stop")),
+        "listening.resume": WebsiteTool("listening.resume", "Resume browser speech recognition after an interruption.", text, _browser_dispatch("listening.resume")),
+        "listening.status": WebsiteTool("listening.status", "Read the current browser listening state.", text, _browser_dispatch("listening.status")),
         "website.session": WebsiteTool("website.session", "Read temporary visitor-session context without private customer data.", text, lambda args, session: {"execution_status":"completed","route":session.route,"demo_active":session.demo_active,"demo_screen":session.screen,"memory_items":session.memory.stats().get("count",0)}),
     }
 
