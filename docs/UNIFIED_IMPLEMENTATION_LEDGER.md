@@ -5,6 +5,7 @@
 | Authoritative `main` repository | Complete | `main` is the only local and remote branch. |
 | Nemotron intelligence | Operational | `backend/orb_harness.py` uses the configured NVIDIA endpoint/model. |
 | Canonical POPS inculcation | Operational | `inculcation/POPS_Inculcation.md`; included as first system context on each inference. |
+| Epistemic governance invariant | Preserved, integration pending | Behavioral initiative may remain flexible, but TPC, Correspondence Engine, and Doctrine v1 may not be disabled, bypassed, or substituted. See `docs/ARCHITECTURAL_INVARIANTS.md`; their runtime interfaces are not connected in this website checkout. |
 | Crawl 30 environmental knowledge | Operational | Existing validated loader and AIMS retrieval remain active. |
 | Crawl 35 environmental knowledge | Operational | Export and supplement artifacts preserved; semantic context is retrieved by route/query. |
 | AIMS public memory | Operational | `AIMSMemorySystem`, matrix `pops_public_website`, existing `.local/orb/public-memory`. |
