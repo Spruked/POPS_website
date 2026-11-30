@@ -20,12 +20,7 @@ ALLOWED_ORIGINS.update(value.strip() for value in os.getenv('POPS_ORB_ALLOWED_OR
 @asynccontextmanager
 async def lifespan(app):
     app.state.harness=WebsiteHarness()
-    async def expire():
-        while True:
-            await asyncio.sleep(30);app.state.harness.expire_sessions()
-    cleanup=asyncio.create_task(expire())
     yield
-    cleanup.cancel()
     app.state.harness.public.close()
 
 # Extend the existing website backend and preserve its supported read surfaces.
@@ -136,7 +131,7 @@ async def speech(payload:Speech,request:Request):
 async def session(request:Request,response:Response):
     key,item,created=visitor(request,csrf=False)
     if created:response.set_cookie(COOKIE,key,httponly=True,samesite='strict',path='/api/orb')
-    return {'csrfToken':item.csrf,'development_only':os.getenv('POPS_ORB_ENABLED')!='1','idle_expiry_seconds':1800,'memory':'supplied A.I.M.S. ShortTermMemory; no durable visitor transcripts'}
+    return {'csrfToken':item.csrf,'development_only':os.getenv('POPS_ORB_ENABLED')!='1','idle_expiry_seconds':None,'memory':'supplied A.I.M.S. ShortTermMemory; no durable visitor transcripts'}
 
 @app.post('/api/orb/session/clear')
 async def clear(request:Request,response:Response):

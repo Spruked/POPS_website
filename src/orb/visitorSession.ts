@@ -13,10 +13,10 @@ export async function orbPost<T>(path:string,payload:Record<string,unknown>,sign
  for(let attempt=0;attempt<2;attempt++){
   const token=await bootstrap();
   const response=await fetch('/api/orb/'+path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Orb-CSRF':token.csrfToken},body:JSON.stringify(payload),signal});
-  const data=await readOrbJson<T>(response,'Pops could not complete that request. Please try again.');
   // A rejected expired-session request performed no action. Renew once; never
   // replay network failures or reuse speech references from an expired memory.
   if(response.status===401&&attempt===0){if(currentToken===token.csrfToken){session=null;currentToken=null;}continue;}
+  const data=await readOrbJson<T>(response,'Pops could not complete that request. Please try again.');
   const detail = typeof data === 'object' && data !== null && 'detail' in data
    ? (data as {detail?:unknown}).detail
    : undefined;
