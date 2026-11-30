@@ -85,6 +85,7 @@ CANONICAL=ROOT/'Vault-Logic-System-Template'/'AIMS'
 sys.path.insert(0,str(CANONICAL))
 from memory_core import AIMSMemorySystem, ShortTermMemory  # supplied, unchanged
 from .website_tools import catalog as website_tool_catalog, registry as website_tool_registry
+from .epistemic_governance import context as governance_context
 
 PRIVATE_ROUTES=re.compile(r'^/(?:account|cart|checkout|api)(?:/|$)')
 PRIVATE_TEXT=re.compile(r'\b[^\s@]+@[^\s@]+\.[^\s@]+|\b(?:my password(?: is|:)|password\s*[:=]|verification token|reset token|my (?:street )?address|my phone|social security|credit card)\b',re.I)
@@ -388,6 +389,7 @@ class WebsiteHarness:
                 'crawl_provenance':self.crawl30['descriptor'] if self.crawl30 and event!='page_intro' else None,
                 'permitted_targets':[] if event=='page_intro' else [{'id':target['id'],'route':target['route'],'label':target['label']} for target in self.targets.values() if target['route']==visitor.route],
                 'runtime_instructions':instructions,
+                'epistemic_governance':governance_context().as_dict(),
                 'available_website_tools':website_tool_catalog(),
                 'last_tool_result':tool_result,
             }
