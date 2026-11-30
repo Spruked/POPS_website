@@ -28,6 +28,7 @@ import BetaSignupPage from "./pages/BetaSignupPage";
 import { MissouriCustodyPage, MissouriParentagePage } from "./pages/MissouriFamilyLawPages";
 import IosPage from "./pages/IosPage";
 import AppPrivacyPage from "./pages/AppPrivacyPage";
+import WebsiteFloatingOrb from "./orb/WebsiteFloatingOrb";
 
 function App() {
   return (
@@ -81,6 +82,7 @@ function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Layout>
+      <WebsiteFloatingOrb />
     </BrowserRouter>
   );
 }
