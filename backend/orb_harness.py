@@ -367,6 +367,8 @@ class WebsiteHarness:
                 'crawl_provenance':self.crawl30['descriptor'] if self.crawl30 and event!='page_intro' else None,
                 'permitted_targets':[] if event=='page_intro' else [{'id':target['id'],'route':target['route'],'label':target['label']} for target in self.targets.values() if target['route']==visitor.route],
                 'runtime_instructions':instructions,
+                'available_website_tools':website_tool_catalog(),
+                'last_tool_result':tool_result,
             }
             if event=='page_intro':
                 model_context['page_intro_contract']=f'You are speaking about the current page labelled {current_page_label!r}. On first_visit, introduce yourself naturally as Pops and explain how POPS can help parents. Engage with the current page as appropriate. On page arrival, use the visitor context to decide what to say and how much detail is useful; avoid unnecessary repetition. Use only current page facts; never replace the page name with "this page" or invent capabilities or human experiences.'
