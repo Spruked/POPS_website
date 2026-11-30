@@ -33,7 +33,10 @@ def _knowledge(args, session):
     query = str(args.get("query", "")).strip()
     if not query:
         return {"execution_status": "failed", "error": "query_required"}
-    return {"execution_status": "completed", "query": query, "source": "AIMS/Crawl30/Crawl35", "note": "Use the conversation retrieval context for the authoritative answer."}
+    harness=getattr(session,'_harness',None)
+    if harness is None: return {"execution_status":"failed","error":"knowledge_runtime_unavailable"}
+    context,_,_,_=harness.relevant_context(session,query)
+    return {"execution_status":"completed","query":query,"source":"AIMS/Crawl30/Crawl35","results":context[:8]}
 
 
 def _browser_dispatch(kind):

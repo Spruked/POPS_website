@@ -411,6 +411,7 @@ class WebsiteHarness:
                 execution=None
                 if tool_call and tool_call.get('name') in website_tool_registry():
                     visitor._website_routes=self.routes
+                    visitor._harness=self
                     args=tool_call.get('arguments') if isinstance(tool_call.get('arguments'),dict) else {}
                     execution=website_tool_registry()[tool_call['name']].handler(args,visitor)
                 return {'spoken_output':text,'speech_id':assistant.item_id,'action':action,'tool_call':tool_call,'tool_result':execution,'llm_source':'nvidia-nemotron' if intelligence=='nvidia' else 'local-llama.cpp','retrieval_id':None,'development_only':intelligence!='nvidia'}

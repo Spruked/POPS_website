@@ -207,6 +207,7 @@ async def website_tools_invoke(payload:dict[str,Any],request:Request):
     if required-set(arguments): raise HTTPException(400,'Missing required tool arguments.')
     if schema.get('additionalProperties') is False and set(arguments)-properties: raise HTTPException(400,'Unknown tool arguments.')
     item._website_routes=request.app.state.harness.routes
+    item._harness=request.app.state.harness
     try: result=tool.handler(arguments,item)
     except (KeyError,TypeError,ValueError) as error: raise HTTPException(400,str(error)) from error
     return {'tool':name,'arguments':arguments,'result':result,'request_id':secrets.token_urlsafe(12)}
