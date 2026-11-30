@@ -6,11 +6,13 @@ import logging
 import os
 import secrets
 import re
+from typing import Any
 from pathlib import Path
 from fastapi import FastAPI, Request, Response, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
 from .orb_harness import WebsiteHarness
 from . import main as existing_orb
+from .website_tools import catalog as website_tool_catalog, registry as website_tool_registry
 
 COOKIE='pops_orb_visitor'
 logger=logging.getLogger('pops.website_orb.voice')
@@ -178,6 +180,23 @@ async def capabilities():
     tts_voice=os.getenv('ORBOT_VOICESTUDIO_VOICE','40d388b3')
     intelligence=os.getenv('ORBOT_INTELLIGENCE_PROVIDER','nvidia').lower()
     return {**original,'status':'production' if os.getenv('POPS_ORB_ENABLED')=='1' else 'development-only','website_context':crawl,'stt':{'provider':stt_provider,'configured':bool(stt_url),'url':stt_url},'tts':{**original.get('tts',{}),'provider':tts_provider,'configured':bool(tts_url),'voice':tts_voice,'fallback_provider':None,'transport':'session-authorized transient WAV; configured natural voice only; synthesis failure returns no audio'},'intelligence':{'provider':intelligence,'configured':bool(os.getenv('NVIDIA_API_KEY')),'model':os.getenv('ORBOT_NVIDIA_MODEL','nvidia/nemotron-3-nano-omni-30b-a3b-reasoning')},'local_llm':{'configured':False,'url':None,'model':None},'memory':{'canonical':'Vault-Logic-System-Template/AIMS/memory_core','visitor_storage':'volatile short-term memory','durable_storage':'public published website copy only'},'governance':'Production TPC/Correspondence/Doctrine integration deferred by owner; local action validation only.'}
+
+@app.get('/api/orb/website-tools/catalog')
+async def website_tools_catalog(request:Request):
+    visitor(request,csrf=False)
+    return {'protocol':'website-mcp-adapter.v1','tools':website_tool_catalog()}
+
+@app.post('/api/orb/website-tools/invoke')
+async def website_tools_invoke(payload:dict[str,Any],request:Request):
+    _,item,_=visitor(request)
+    name=payload.get('name'); arguments=payload.get('arguments',{})
+    tools=website_tool_registry(); tool=tools.get(name)
+    if tool is None: raise HTTPException(404,'Unknown website capability.')
+    if not isinstance(arguments,dict): raise HTTPException(400,'Tool arguments must be an object.')
+    item._website_routes=request.app.state.harness.routes
+    try: result=tool.handler(arguments,item)
+    except (KeyError,TypeError,ValueError) as error: raise HTTPException(400,str(error)) from error
+    return {'tool':name,'arguments':arguments,'result':result,'request_id':secrets.token_urlsafe(12)}
 
 def requested_crawl_metadata(harness):
     scan=getattr(harness,'crawl30',None)

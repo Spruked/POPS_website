@@ -13,6 +13,7 @@ import {
   buildGuideState,
   findPointerTargetElement,
   guideRequestFromPulse,
+  dispatchWebsiteOrbGuide,
   scrollPointerTargetIntoView,
 } from "./pointerGuideController";
 import type { WebsiteOrbGuideRequest, WebsiteOrbGuideState } from "./websiteOrbTargetTypes";
@@ -843,6 +844,7 @@ export default function WebsiteFloatingOrb() {
     return()=>{window.removeEventListener('pagehide',cancel);window.removeEventListener('pops:demo-orb-presentation',demo);cancel();};
   },[stopFinalAudio,stopVoiceInput]);
   useEffect(()=>{const handle=(event:Event)=>applyOrbAction((event as CustomEvent<OrbAction>).detail,navigate);window.addEventListener('pops:orb-validated-action',handle);return()=>window.removeEventListener('pops:orb-validated-action',handle);},[navigate]);
+  useEffect(()=>{const handle=(event:Event)=>{const dispatch=(event as CustomEvent<Record<string,unknown>>).detail||{};if(dispatch.type==='navigate'&&typeof dispatch.route==='string')navigate(dispatch.route);if(dispatch.type==='point'&&typeof dispatch.target_id==='string')dispatchWebsiteOrbGuide({targetId:dispatch.target_id as never,reason:'website-tool'});if(dispatch.type==='scroll'&&typeof dispatch.target_id==='string'){const el=document.querySelector(`[data-orb-target="${CSS.escape(dispatch.target_id)}"]`);el?.scrollIntoView({behavior:'smooth',block:'center'});}};window.addEventListener('pops:website-tool-dispatch',handle);return()=>window.removeEventListener('pops:website-tool-dispatch',handle);},[navigate]);
   return (
     <>
       <WebsiteOrbPointerOverlay guide={guide} onDismiss={() => setGuide(null)} />
