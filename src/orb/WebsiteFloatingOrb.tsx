@@ -88,6 +88,9 @@ function randomRoamTarget(size = activeOrbSize()) {
   };
 }
 
+// The character remains on the page while conversational providers are offline.
+const conversationEnabled = import.meta.env.VITE_POPS_ORB_CONVERSATION !== "off";
+
 export default function WebsiteFloatingOrb() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -310,6 +313,7 @@ export default function WebsiteFloatingOrb() {
   );
 
   const startVoiceActivation = useCallback(() => {
+    if (!conversationEnabled) return;
     if(isPrivateOrbPage()||document.hidden)return;
     if (document.getElementById(DEMO_HOST_ID)?.dataset.tourActive === 'true') return;
     const recognitionCtor = (window as VoiceRecognitionWindow).SpeechRecognition
@@ -485,6 +489,7 @@ export default function WebsiteFloatingOrb() {
   }, [handleOrbResponse, location.pathname, orbState, stopFinalAudio]);
 
   useEffect(() => {
+    if (!conversationEnabled) return;
     if(document.querySelector('.pops-startup-splash'))warmStartupVoice();
     const beginVoiceSession = async () => {
       if(!introAllowedRef.current||isPrivateOrbPage()||document.getElementById(DEMO_HOST_ID)?.dataset.demoContextActive==='true')return;
@@ -814,6 +819,7 @@ export default function WebsiteFloatingOrb() {
 
   useEffect(()=>{
     runIdRef.current++;stopFinalAudio();stopVoiceInput();setOrbState('idle');
+    if (!conversationEnabled) return;
     const route=location.pathname;
     if(isPrivateOrbPage(route)){lastNarratedRouteRef.current=null;return;}
     void reportOrbEvent('page').catch(()=>{});
@@ -840,12 +846,14 @@ export default function WebsiteFloatingOrb() {
     <>
       <WebsiteOrbPointerOverlay guide={guide} onDismiss={() => setGuide(null)} />
       {cursorPing&&<span key={cursorPing.key} className="website-orb-cursor-ping" style={{left:cursorPing.x,top:cursorPing.y}} aria-hidden="true" />}
-      <div className="website-orb" style={{ transform: `translate3d(${position.x}px, ${position.y}px, 0)`, ["--orb-size" as string]: `${orbSize}px`, ["--orb-trail-x" as string]: `${motionTrail.x}px`, ["--orb-trail-y" as string]: `${motionTrail.y}px`, ["--orb-trail-opacity" as string]: motionTrail.opacity }}>
+      <div className={`website-orb${conversationEnabled ? "" : " website-orb-passive"}`} style={{ transform: `translate3d(${position.x}px, ${position.y}px, 0)`, ["--orb-size" as string]: `${orbSize}px`, ["--orb-trail-x" as string]: `${motionTrail.x}px`, ["--orb-trail-y" as string]: `${motionTrail.y}px`, ["--orb-trail-opacity" as string]: motionTrail.opacity }}>
       <img className="website-orb-motion-trail" src={ORB_SKIN_SRC} alt="" aria-hidden="true" draggable={false} />
       <button
         ref={coreRef}
         className={`website-orb-core is-${orbState} ${splashActive ? "has-splash" : ""}`}
         type="button"
+        disabled={!conversationEnabled}
+        aria-hidden={!conversationEnabled || undefined}
         onClick={startVoiceCapture}
         style={{
           "--orb-glow": glow,
@@ -864,7 +872,7 @@ export default function WebsiteFloatingOrb() {
         </span>
       </button>
 
-      {speechText && (
+      {conversationEnabled && speechText && (
         <div className={`website-orb-speech ${speechSide}`} role="status" aria-live="polite">
           {speechText}{voiceStatus&&voiceStatus!==speechText&&<p>{voiceStatus}</p>}
         </div>

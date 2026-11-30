@@ -1,0 +1,52 @@
+{
+	admin off
+	auto_https off
+}
+
+:{$POPS_ORIGIN_PORT} {
+	bind 127.0.0.1
+	root * {$POPS_DIST}
+	encode gzip
+
+	@aliases host www.popsproof.com pops.spruked.com popsmatter.com www.popsmatter.com
+	redir @aliases https://popsproof.com{uri} 308
+
+	@private path /account /account/* /cart /checkout /api/*
+	header @private {
+		Cache-Control "no-store"
+		X-Robots-Tag "noindex, nofollow"
+		Referrer-Policy "same-origin"
+	}
+	header X-Content-Type-Options nosniff
+
+	@customer path /api/customer/* /api/checkout /api/checkout/*
+	handle @customer {
+		reverse_proxy 127.0.0.1:{$POPS_CUSTOMER_PORT} {
+			header_up X-Forwarded-Proto https
+		}
+	}
+	handle /api/* {
+		header Content-Type application/json
+		respond `{"error":"Service unavailable"}` 503
+	}
+
+	@access path /pricing /download
+	redir @access /access 308
+	redir /contact /support 308
+	redir /attorney-referral /noted-counsel 308
+
+	handle {
+		try_files {path}/index.html {path}
+		file_server {
+			disable_canonical_uris
+		}
+	}
+	handle_errors {
+		@missing expression {err.status_code} == 404
+		handle @missing {
+			header X-Robots-Tag noindex
+			rewrite * /not-found/index.html
+			file_server
+		}
+	}
+}

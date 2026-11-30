@@ -27,6 +27,20 @@
   pointer-events: auto;
 }
 
+.website-orb-passive {
+  z-index: 10;
+}
+
+.website-orb-passive .website-orb-core {
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .website-orb-passive {
+    opacity: 0.17;
+  }
+}
+
 .website-orb-core {
   --orb-speech-level: 0;
   width: var(--orb-size, 200px);

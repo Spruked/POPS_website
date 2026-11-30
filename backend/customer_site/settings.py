@@ -62,6 +62,7 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEVELOPMENT
 SECURE_HSTS_PRELOAD = False
 SECURE_CONTENT_TYPE_NOSNIFF = True
 EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend' if DEVELOPMENT else 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_PAUSED = not DEVELOPMENT and os.environ.get('CUSTOMER_EMAIL_PAUSED') == '1'
 EMAIL_FILE_PATH = STATE / 'mail'
 EMAIL_HOST = os.environ.get('CUSTOMER_EMAIL_HOST', '')
 EMAIL_PORT = int(os.environ.get('CUSTOMER_EMAIL_PORT', '587'))
@@ -70,7 +71,7 @@ EMAIL_HOST_PASSWORD = os.environ.get('CUSTOMER_EMAIL_PASSWORD', '')
 EMAIL_USE_TLS = not DEVELOPMENT
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = os.environ.get('CUSTOMER_FROM_EMAIL', 'POPS local preview <noreply@localhost>')
-if not DEVELOPMENT and (not EMAIL_HOST or not os.environ.get('CUSTOMER_FROM_EMAIL')):
+if not DEVELOPMENT and not EMAIL_PAUSED and (not EMAIL_HOST or not os.environ.get('CUSTOMER_FROM_EMAIL')):
     raise RuntimeError('Configure verified email delivery before deployment.')
 PASSWORD_RESET_TIMEOUT = 3600
 DATA_UPLOAD_MAX_MEMORY_SIZE = 16_384

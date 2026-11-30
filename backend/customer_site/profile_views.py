@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import logout
 from django.contrib.auth.models import User
 from django.core import signing
@@ -61,6 +62,8 @@ def consent_history(request):
 def email_change(request):
     denied=require_customer(request)
     if denied is not None:return denied
+    if settings.EMAIL_PAUSED:
+        return JsonResponse({'error':'Account email is temporarily unavailable.'},status=503)
     form=EmailChangeForm(request.payload)
     if not form.is_valid():return invalid(form)
     if not request.user.check_password(form.cleaned_data['current_password']):
@@ -84,6 +87,8 @@ def cancel_email_change(request):
 @require_POST
 @endpoint
 def verify_email_change(request):
+    if settings.EMAIL_PAUSED:
+        return JsonResponse({'error':'Account email is temporarily unavailable.'},status=503)
     try:
         with transaction.atomic():complete_email_change(str(request.payload.get('token','')))
     except (signing.BadSignature,User.DoesNotExist,CustomerProfile.DoesNotExist,CustomerEmail.DoesNotExist,KeyError,ValueError,IntegrityError):

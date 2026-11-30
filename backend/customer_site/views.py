@@ -103,12 +103,15 @@ def session(request):
         'customer_profiles':user.is_staff and user.has_perm('customer_site.view_customerprofile'),
         'account_status':user.is_staff and user.has_perm('customer_site.manage_customer_status'),
     }} if user.is_authenticated else None
-    return JsonResponse({'csrfToken': get_token(request), 'user':details, 'development': settings.DEVELOPMENT, 'emailDelivery': 'local-outbox' if settings.DEVELOPMENT else 'smtp'})
+    email_delivery = 'local-outbox' if settings.DEVELOPMENT else 'paused' if settings.EMAIL_PAUSED else 'smtp'
+    return JsonResponse({'csrfToken': get_token(request), 'user':details, 'development': settings.DEVELOPMENT, 'emailDelivery': email_delivery})
 
 
 @require_POST
 @endpoint
 def register(request):
+    if settings.EMAIL_PAUSED:
+        return JsonResponse({'error': 'Account registration is temporarily unavailable. Beta registration is still open.'}, status=503)
     form = RegistrationForm(request.payload)
     if not form.is_valid():
         return invalid(form)
@@ -176,6 +179,8 @@ def verify(request):
 @require_POST
 @endpoint
 def request_link(request, kind):
+    if settings.EMAIL_PAUSED:
+        return JsonResponse({'error': 'Account email is temporarily unavailable.'}, status=503)
     try: email=normalize_email(str(request.payload.get('email','')))
     except (ValueError,UnicodeError):email=''
     try:
