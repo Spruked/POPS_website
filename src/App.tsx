@@ -4,6 +4,9 @@ import Analytics from "./components/Analytics";
 import Layout from "./components/Layout";
 import LandingSplash from "./components/LandingSplash";
 import HomePage from "./pages/HomePage";
+import StateVisitationEstimatesPage from "./pages/StateVisitationEstimatesPage";
+import FatherAbsenceStatisticsPage from "./pages/FatherAbsenceStatisticsPage";
+import ChildSupportLedgerPage from "./pages/ChildSupportLedgerPage";
 import AboutPage from "./pages/AboutPage";
 import DownloadPage from "./pages/DownloadPage";
 import CartPage from "./pages/CartPage";
@@ -34,7 +37,6 @@ function App() {
     <BrowserRouter>
       <Analytics />
       <LandingSplash />
-      <WebsiteFloatingOrb />
       <Layout>
         <Routes>
           <Route path="/" element={<HomePage />} />

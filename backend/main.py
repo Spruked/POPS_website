@@ -14,8 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 
@@ -26,15 +25,22 @@ def _load_local_env() -> None:
   for env_path in (REPO_ROOT / ".env", REPO_ROOT / ".env.local"):
     if not env_path.exists():
       continue
-    for raw_line in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+
+    for raw_line in env_path.read_text(
+      encoding="utf-8",
+      errors="ignore",
+    ).splitlines():
       line = raw_line.strip()
+
       if not line or line.startswith("#") or "=" not in line:
         continue
+
       key, value = line.split("=", 1)
       key = key.strip()
       value = value.strip().strip('"').strip("'")
+
       if key:
-        os.environ.setdefault(key, value)
+        os.environ[key] = value
 
 
 _load_local_env()
@@ -91,8 +97,13 @@ class SquareCheckoutRequest(BaseModel):
   note: str = ""
 
 
+class SquarePaymentRequest(SquareCheckoutRequest):
+  source_id: str
+  verification_token: str = ""
+
+
 PRODUCT_CATALOG: dict[str, dict[str, Any]] = {
-  "guardian": {
+  "guardian-intro": {
     "name": "Guardian Access",
     "price_cents": 9900,
   },
@@ -182,19 +193,106 @@ def _read_desktop_mcp_tool_names(server_path: Path) -> list[str]:
 
 
 def _square_api_base() -> str:
-  environment = os.getenv("SQUARE_ENVIRONMENT", "production").strip().lower()
+  environment = os.getenv(
+    "SQUARE_ENVIRONMENT",
+    "production",
+  ).strip().lower()
+
   if environment == "sandbox":
     return "https://connect.squareupsandbox.com"
+
   return "https://connect.squareup.com"
 
 
-def _validated_square_line_items(items: list[CheckoutItem]) -> list[dict[str, Any]]:
+def _square_environment() -> str:
+  environment = os.getenv(
+    "SQUARE_ENVIRONMENT",
+    "production",
+  ).strip().lower()
+
+  return "sandbox" if environment == "sandbox" else "production"
+
+
+def _square_credentials() -> dict[str, str]:
+  return {
+    "access_token": os.getenv("SQUARE_ACCESS_TOKEN", "").strip(),
+    "application_id": os.getenv("SQUARE_APPLICATION_ID", "").strip(),
+    "location_id": os.getenv("SQUARE_LOCATION_ID", "").strip(),
+    "version": os.getenv("SQUARE_VERSION", "2026-07-15").strip(),
+  }
+
+
+def _square_headers(credentials: dict[str, str]) -> dict[str, str]:
+  return {
+    "Authorization": f"Bearer {credentials['access_token']}",
+    "Square-Version": credentials["version"],
+    "Content-Type": "application/json",
+  }
+
+
+def _paypal_environment() -> str:
+  environment = os.getenv(
+    "PAYPAL_ENVIRONMENT",
+    "sandbox",
+  ).strip().lower()
+
+  return "production" if environment in {"production", "live"} else "sandbox"
+
+
+def _paypal_api_base() -> str:
+  if _paypal_environment() == "production":
+    return "https://api-m.paypal.com"
+
+  return "https://api-m.sandbox.paypal.com"
+
+
+def _paypal_credentials() -> dict[str, str]:
+  environment = _paypal_environment()
+
+  if environment == "production":
+    client_id = (
+      os.getenv("PAYPAL_LIVE_CLIENT_ID", "")
+      or os.getenv("PAYPAL_CLIENT_ID", "")
+      or os.getenv("PAYPAL_API_CLIENT_ID", "")
+    )
+    client_secret = (
+      os.getenv("PAYPAL_LIVE_CLIENT_SECRET", "")
+      or os.getenv("PAYPAL_CLIENT_SECRET", "")
+      or os.getenv("PAYPAL_API_SECRET", "")
+      or os.getenv("PAYPAL_SECRET", "")
+    )
+  else:
+    client_id = (
+      os.getenv("PAYPAL_SANDBOX_CLIENT_ID", "")
+      or os.getenv("PAYPAL_CLIENT_ID", "")
+      or os.getenv("PAYPAL_API_CLIENT_ID", "")
+    )
+    client_secret = (
+      os.getenv("PAYPAL_SANDBOX_CLIENT_SECRET", "")
+      or os.getenv("PAYPAL_CLIENT_SECRET", "")
+      or os.getenv("PAYPAL_API_SECRET", "")
+      or os.getenv("PAYPAL_SECRET", "")
+    )
+
+  return {
+    "client_id": client_id.strip(),
+    "client_secret": client_secret.strip(),
+  }
+
+
+def _validated_square_line_items(
+  items: list[CheckoutItem],
+) -> list[dict[str, Any]]:
   line_items: list[dict[str, Any]] = []
+
   for item in items:
     product = PRODUCT_CATALOG.get(item.id)
+
     if not product:
       continue
+
     quantity = max(1, min(int(item.quantity), 99))
+
     line_items.append({
       "name": product["name"],
       "quantity": str(quantity),
@@ -205,7 +303,10 @@ def _validated_square_line_items(items: list[CheckoutItem]) -> list[dict[str, An
     })
 
   if not line_items:
-    raise HTTPException(status_code=400, detail="No valid checkout items were provided.")
+    raise HTTPException(
+      status_code=400,
+      detail="No valid checkout items were provided.",
+    )
 
   return line_items
 
@@ -247,11 +348,15 @@ async def _transcribe_with_faster_whisper(audio_bytes: bytes, filename: str, con
   else:
     raise HTTPException(status_code=502, detail=f"STT failed: {last_error}") from last_error
 
-  text = str(payload.get("text", "")).strip()
-  if not text:
-    raise HTTPException(status_code=422, detail="STT returned an empty transcript.")
-  return text
+    if not product:
+      continue
 
+    catalog_items.append({
+      "id": item.id,
+      "name": product["name"],
+      "quantity": max(1, min(int(item.quantity), 99)),
+      "price_cents": int(product["price_cents"]),
+    })
 
 def _local_fallback_answer(transcript: str) -> str:
   compact = " ".join(transcript.split())
@@ -531,15 +636,15 @@ async def create_square_checkout(request: SquareCheckoutRequest) -> dict[str, An
   raise HTTPException(status_code=503, detail="Checkout is disabled on this development API.")
 
 
-@app.get("/api/orb/tts/{audio_id}")
-async def get_tts_audio(audio_id: str) -> FileResponse:
-  if "/" in audio_id or "\\" in audio_id or not audio_id.endswith(".wav"):
-    raise HTTPException(status_code=404, detail="Audio file not found.")
-  path = TTS_CACHE_DIR / audio_id
-  if not path.exists():
-    raise HTTPException(status_code=404, detail="Audio file not found.")
-  return FileResponse(path, media_type="audio/wav")
+@app.post("/api/checkout/paypal/orders/{order_id}/capture")
+async def capture_paypal_order(order_id: str) -> dict[str, Any]:
+  if not order_id.strip():
+    raise HTTPException(
+      status_code=400,
+      detail="PayPal order ID is required.",
+    )
 
+  access_token = await _paypal_access_token()
 
 @app.get("/api/orb/capabilities")
 async def capabilities() -> dict[str, Any]:
@@ -596,22 +701,151 @@ async def capabilities() -> dict[str, Any]:
   }
 
 
-@app.get("/api/orb/tools/catalog")
-async def tools_catalog() -> dict[str, Any]:
-  mcp_server = _desktop_mcp_server_path()
-  tool_names = _read_desktop_mcp_tool_names(mcp_server)
+@app.post("/api/checkout/square/payment")
+async def create_square_payment(
+  request: SquarePaymentRequest,
+) -> dict[str, Any]:
+  credentials = _square_credentials()
+
+  if not credentials["access_token"] or not credentials["location_id"]:
+    raise HTTPException(
+      status_code=503,
+      detail=(
+        "Square checkout is not configured. "
+        "Set SQUARE_ACCESS_TOKEN and SQUARE_LOCATION_ID."
+      ),
+    )
+
+  source_id = request.source_id.strip()
+
+  if not source_id:
+    raise HTTPException(
+      status_code=400,
+      detail="Square did not return a payment token.",
+    )
+
+  line_items = _validated_square_line_items(request.items)
+  amount_cents = _square_order_total_cents(line_items)
+  note = _payment_note(request)
+
+  try:
+    async with httpx.AsyncClient(timeout=30) as client:
+      order_response = await client.post(
+        f"{_square_api_base()}/v2/orders",
+        headers=_square_headers(credentials),
+        json={
+          "idempotency_key": str(uuid.uuid4()),
+          "order": {
+            "location_id": credentials["location_id"],
+            "source": {
+              "name": "POPS Website",
+            },
+            "line_items": line_items,
+          },
+        },
+      )
+
+      if order_response.status_code >= 400:
+        raise _square_http_exception(order_response, "Square order creation failed.")
+
+      order_payload = order_response.json()
+      order_id = (order_payload.get("order") or {}).get("id")
+
+      if not order_id:
+        raise HTTPException(
+          status_code=502,
+          detail="Square did not return an order ID.",
+        )
+
+      payment_payload: dict[str, Any] = {
+        "idempotency_key": str(uuid.uuid4()),
+        "source_id": source_id,
+        "location_id": credentials["location_id"],
+        "order_id": order_id,
+        "amount_money": {
+          "amount": amount_cents,
+          "currency": "USD",
+        },
+        "autocomplete": True,
+        "note": note,
+      }
+
+      if request.email.strip():
+        payment_payload["buyer_email_address"] = request.email.strip()
+
+      if request.verification_token.strip():
+        payment_payload["verification_token"] = request.verification_token.strip()
+
+      payment_response = await client.post(
+        f"{_square_api_base()}/v2/payments",
+        headers=_square_headers(credentials),
+        json=payment_payload,
+      )
+  except HTTPException:
+    raise
+  except Exception as exc:
+    raise HTTPException(
+      status_code=502,
+      detail=f"Square payment request failed: {exc}",
+    ) from exc
+
+  if payment_response.status_code >= 400:
+    raise _square_http_exception(payment_response, "Square payment failed.")
+
+  square_payload = payment_response.json()
+  payment = square_payload.get("payment") or {}
+
   return {
-    "tools": [{"name": name} for name in tool_names],
-    "desktop_mcp": {
-      "server_path": str(mcp_server),
-      "server_exists": mcp_server.exists(),
-      "read_only_default": True,
-      "browser_direct_access": False,
-      "catalog_source": "static_mcp_server_scan" if tool_names else "unavailable",
-    },
+    "payment_id": payment.get("id"),
+    "order_id": payment.get("order_id"),
+    "status": payment.get("status"),
+    "receipt_url": payment.get("receipt_url"),
   }
 
 
-@app.post("/api/orb/tools/run")
-async def tools_run() -> dict[str, Any]:
-  raise HTTPException(status_code=403, detail="Owner tool execution is not enabled for public Pops.")
+def _square_http_exception(
+  response: httpx.Response,
+  fallback_detail: str,
+) -> HTTPException:
+  detail = fallback_detail
+
+  try:
+    square_payload = response.json()
+
+    if square_payload.get("errors"):
+      first_error = square_payload["errors"][0]
+      detail = (
+        first_error.get("detail")
+        or first_error.get("code")
+        or detail
+      )
+  except ValueError:
+    detail = response.text or detail
+
+  return HTTPException(
+    status_code=response.status_code,
+    detail=detail,
+  )
+
+
+def _paypal_http_exception(
+  response: httpx.Response,
+  fallback_detail: str,
+) -> HTTPException:
+  detail = fallback_detail
+
+  try:
+    paypal_payload = response.json()
+    details = paypal_payload.get("details")
+
+    if isinstance(details, list) and details:
+      detail = details[0].get("description") or details[0].get("issue") or detail
+    else:
+      detail = paypal_payload.get("message") or paypal_payload.get("name") or detail
+  except ValueError:
+    detail = response.text or detail
+
+  return HTTPException(
+    status_code=response.status_code,
+    detail=detail,
+  )

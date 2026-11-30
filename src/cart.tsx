@@ -40,6 +40,15 @@ export const PRODUCTS: Product[] = [
     fulfillment: "Saved selection only. Checkout is disabled; no installer or license is delivered.",
   },
   {
+    id: "guardian",
+    name: "Guardian Beta Tester Access",
+    price: 55,
+    priceLabel: "$55",
+    period: "beta tester one-time Windows app license",
+    description: "Beta tester access to the full POPS desktop app with lifetime POPS Membership included.",
+    fulfillment: "Windows installer and license activation instructions after checkout.",
+  },
+  {
     id: "opendoor",
     name: "Pay What You Can",
     price: 1,
