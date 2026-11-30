@@ -9,7 +9,8 @@
 | Crawl 35 environmental knowledge | Operational | Export and supplement artifacts preserved; semantic context is retrieved by route/query. |
 | AIMS public memory | Operational | `AIMSMemorySystem`, matrix `pops_public_website`, existing `.local/orb/public-memory`. |
 | Visitor short-term memory | Operational / volatile | `ShortTermMemory` is isolated per visitor; no durable private transcript storage. |
-| Session restart recovery | Partial | Client retries a 401 and establishes a new volatile session; old in-memory turns cannot survive process loss. |
+| Session restart recovery | Partial | Client retries a 401 and establishes a new volatile session; old in-memory turns cannot survive process loss. Active visits have no inactivity expiry, and lifecycle state is tracked per visitor. |
+| Intelligent lifecycle / reassessment | Operational server loop | Tool-result continuations increment bounded lifecycle state, trigger a real reassessment response after 12 chained actions, and expose engagement state through `/api/orb/engagement`. |
 | Voice Studio shared service | Operational | Shared endpoint and credential; Pops profile is Phil (`0c3188b8`). |
 | Nemotron tool calling | Operational via structured adapter | Nemotron receives the canonical catalog and selects validated JSON `tool_call` entries; native provider function-calling remains unclaimed. |
 | Website MCP server/client | Operational adapter | `/api/orb/website-tools/catalog`, `/invoke`, and correlated `/result` endpoints expose the website-scoped `website-mcp-adapter.v1` protocol without desktop authority. |

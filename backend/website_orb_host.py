@@ -248,8 +248,14 @@ async def website_tool_result(payload:ToolExecution,request:Request):
     result={'request_id':payload.request_id,'tool':payload.tool_name,'status':payload.status,'outcome':payload.outcome,'route':payload.route}
     item.tool_results.append(result)
     item.route=payload.route
-    continuation=await request.app.state.harness.answer(item,payload.transcript or 'Continue from the completed website action.',tool_result=result)
+    continuation=await request.app.state.harness.answer(item,payload.transcript or 'Evaluate the actual website execution result and decide the next appropriate response or authorized action.',event='tool_result',tool_result=result)
     return {'continuation':continuation,'execution_result':result}
+
+@app.post('/api/orb/engagement')
+async def orb_engagement(request:Request):
+    _, item, _ = visitor(request)
+    item.touched = time.monotonic()
+    return {'state':item.lifecycle_state,'route':item.route,'revision':item.revision,'continuation_count':item.continuation_count,'reassessment_count':item.reassessment_count}
 
 def requested_crawl_metadata(harness):
     scan=getattr(harness,'crawl30',None)

@@ -104,6 +104,10 @@ class Visitor:
     pending_tool_requests:dict[str,dict]=field(default_factory=dict)
     completed_tool_requests:set[str]=field(default_factory=set)
     tool_results:list[dict]=field(default_factory=list)
+    continuation_count:int=0
+    reassessment_count:int=0
+    lifecycle_state:str='engaged'
+    last_event:str='session_start'
 
 class WebsiteHarness:
     def __init__(self,store:Path|None=None,catalog:dict|None=None):
@@ -247,6 +251,8 @@ class WebsiteHarness:
         if kind not in {'page','start_demo','screen','exit_demo'}:raise ValueError('Unsupported visitor event.')
         if kind in {'start_demo','screen'} and (route!='/product-demo' or screen not in self.steps):raise ValueError('Unknown demonstration screen.')
         visitor.route=route;visitor.revision+=1
+        visitor.last_event=kind
+        visitor.lifecycle_state='engaged'
         if kind=='start_demo':visitor.demo_active=True
         if kind=='exit_demo' or route!='/product-demo':visitor.demo_active=False
         if screen in self.steps:visitor.screen=screen
@@ -302,6 +308,18 @@ class WebsiteHarness:
         if PRIVATE_TEXT.search(query) or any(len(re.sub(r'\D','',number))>=10 for number in re.findall(r'\+?\d[\d ()\-.]{8,}\d',query)):
             return {'spoken_output':'Please keep personal contact details, passwords and private records out of this conversation. I can explain the product or the fictional demonstration.','action':{'type':'stay'},'llm_source':'privacy-boundary'}
         async with visitor.lock:
+            if tool_result is not None:
+                visitor.continuation_count += 1
+                visitor.last_event='tool_result'
+            elif event not in {'page_intro','tour_stop','resume'}:
+                visitor.continuation_count=0
+                visitor.last_event=event
+            if visitor.continuation_count > 12:
+                visitor.reassessment_count += 1
+                visitor.continuation_count=0
+                visitor.lifecycle_state='reassessing'
+                return {'spoken_output':'I’m pausing to reassess the page state before taking another action. What would you like Pops to do next?','action':{'type':'stay'},'llm_source':'lifecycle-reassessment','tool_result':None}
+            visitor.lifecycle_state='engaged'
             now=time.monotonic();visitor.requests=[stamp for stamp in visitor.requests if now-stamp<60]
             if len(visitor.requests)>=20:raise ValueError('Please pause briefly before another question.')
             visitor.requests.append(now)

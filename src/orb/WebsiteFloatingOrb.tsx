@@ -305,7 +305,7 @@ export default function WebsiteFloatingOrb() {
             });
             const observed=await execution;
             const continuationResponse=await reportWebsiteToolResult({request_id:requestId,tool_name:response.tool_call?.name||'website.browser',status:observed.status,outcome:observed.outcome,transcript:response.transcript});
-            if(continuationResponse.ok){const envelope=await continuationResponse.json() as {continuation?:OrbResponse};if(envelope.continuation){await speakOutput(envelope.continuation);return;}}
+            if(continuationResponse.ok){const envelope=await continuationResponse.json() as {continuation?:OrbResponse};if(envelope.continuation){if(envelope.continuation.tool_result?.execution_status==='accepted'){await handleOrbResponse(Promise.resolve(envelope.continuation));}else{await speakOutput(envelope.continuation);}return;}}
             }
           } else {toolContinuationDepthRef.current=0;
           }
