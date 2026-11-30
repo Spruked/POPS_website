@@ -6,6 +6,7 @@ import logging
 import os
 import secrets
 import re
+import time
 from typing import Any
 from pathlib import Path
 from fastapi import FastAPI, Request, Response, HTTPException
@@ -206,21 +207,46 @@ async def website_tools_invoke(payload:dict[str,Any],request:Request):
     required=set(schema.get('required',[])); properties=set(schema.get('properties',{}))
     if required-set(arguments): raise HTTPException(400,'Missing required tool arguments.')
     if schema.get('additionalProperties') is False and set(arguments)-properties: raise HTTPException(400,'Unknown tool arguments.')
+    for key, spec in schema.get('properties', {}).items():
+        if key not in arguments: continue
+        value = arguments[key]
+        typ = spec.get('type')
+        if typ == 'string' and not isinstance(value, str): raise HTTPException(400, f'{key} must be a string.')
+        if typ == 'number' and (isinstance(value, bool) or not isinstance(value, (int, float))): raise HTTPException(400, f'{key} must be a number.')
+        if spec.get('minLength') and (not isinstance(value, str) or len(value) < spec['minLength']): raise HTTPException(400, f'{key} is too short.')
+        if spec.get('enum') and value not in spec['enum']: raise HTTPException(400, f'{key} has an invalid value.')
+    request_id=secrets.token_urlsafe(12)
     item._website_routes=request.app.state.harness.routes
     item._harness=request.app.state.harness
+    item._tool_request_id=request_id
+    item.pending_tool_requests[request_id]={'tool':name,'arguments':arguments,'route':item.route,'created':time.monotonic()}
     try: result=tool.handler(arguments,item)
     except (KeyError,TypeError,ValueError) as error: raise HTTPException(400,str(error)) from error
-    return {'tool':name,'arguments':arguments,'result':result,'request_id':secrets.token_urlsafe(12)}
+    if result.get('execution_status') == 'completed':
+        item.pending_tool_requests.pop(request_id, None)
+    return {'tool':name,'arguments':arguments,'result':result,'request_id':request_id}
 
 @app.post('/api/orb/website-tools/result')
 async def website_tool_result(payload:ToolExecution,request:Request):
     _,item,_=visitor(request)
+    pending=item.pending_tool_requests.get(payload.request_id)
+    if pending is None:
+        if payload.request_id in item.completed_tool_requests:
+            return {'duplicate':True,'execution_result':{'request_id':payload.request_id,'status':'duplicate'}}
+        raise HTTPException(409,'Unknown, expired, or unauthorized tool request.')
+    if pending['tool'] != payload.tool_name or pending['route'] != payload.route:
+        raise HTTPException(409,'Tool result does not match its authorized request.')
+    if time.monotonic()-pending['created'] > 120:
+        item.pending_tool_requests.pop(payload.request_id,None)
+        raise HTTPException(409,'Tool request expired.')
     completed=getattr(item,'completed_tool_requests',set())
     if payload.request_id in completed:
         return {'duplicate':True,'execution_result':{'request_id':payload.request_id,'status':'duplicate'}}
     completed.add(payload.request_id); item.completed_tool_requests=completed
+    item.pending_tool_requests.pop(payload.request_id,None)
     if payload.route not in request.app.state.harness.routes: raise HTTPException(400,'Public route is unavailable.')
     result={'request_id':payload.request_id,'tool':payload.tool_name,'status':payload.status,'outcome':payload.outcome,'route':payload.route}
+    item.tool_results.append(result)
     item.route=payload.route
     continuation=await request.app.state.harness.answer(item,payload.transcript or 'Continue from the completed website action.',tool_result=result)
     return {'continuation':continuation,'execution_result':result}

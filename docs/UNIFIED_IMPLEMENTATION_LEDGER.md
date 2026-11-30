@@ -11,9 +11,9 @@
 | Visitor short-term memory | Operational / volatile | `ShortTermMemory` is isolated per visitor; no durable private transcript storage. |
 | Session restart recovery | Partial | Client retries a 401 and establishes a new volatile session; old in-memory turns cannot survive process loss. |
 | Voice Studio shared service | Operational | Shared endpoint and credential; Pops profile is Phil (`0c3188b8`). |
-| Nemotron tool calling | Not implemented | Current provider adapter uses validated structured JSON; native function calling has not been proven. |
-| Website MCP server/client | Blocked | No operational website-scoped MCP server exists; desktop references are intentionally not exposed. |
-| Canonical Tool Runtime / 86 capabilities | Blocked | No authoritative 86-capability registry or safe website adapter was found. |
+| Nemotron tool calling | Operational via structured adapter | Nemotron receives the canonical catalog and selects validated JSON `tool_call` entries; native provider function-calling remains unclaimed. |
+| Website MCP server/client | Operational adapter | `/api/orb/website-tools/catalog`, `/invoke`, and correlated `/result` endpoints expose the website-scoped `website-mcp-adapter.v1` protocol without desktop authority. |
+| Canonical Tool Runtime / website capabilities | Partial, 14 registered | The registry covers page, knowledge, navigation, target/pointer, scroll, demo, media, speech, listening, and session capabilities; the broader 86-capability target is not claimed. |
 | MORB Pointer Runtime | Partial | Website pointer resolver/controller is operational; original MORB runtime is only in the preserved handoff, not connected. |
 | Motion Runtime | Operational (website adaptation) | `WebsiteFloatingOrb` owns movement, travel, nudge and pointing presentation. |
 | Original state machine/lifecycle/router | Reference only | CALI implementations are outside the authoritative repo and desktop-specific. |
@@ -21,8 +21,8 @@
 | Product demonstration | Operational | Existing demo/tour controller and browser validation assets remain intact. |
 | Homepage video presentation | Operational / existing | Existing homepage media and prerendered build retained. |
 | Customer data and production services | Preserved | Customer DB and services were not migrated or overwritten. |
-| End-to-end production verification | Partial | Nemotron and Voice Studio WAV paths verified; full autonomous tool/MCP lifecycle cannot be verified without the missing runtime. |
+| End-to-end production verification | Partial | Server-side authorization, correlation, schema validation, and continuation are implemented; physical browser completion still requires an attached browser run. |
 
 ## Explicit blockers
 
-The missing MCP/tool registry and original MORB/CALI runtime are architectural dependencies, not configuration defects. Importing the desktop implementation wholesale would violate the website-only authority boundary and could expose operating-system capabilities to anonymous visitors. The next safe step requires an authoritative website capability contract or explicit approval to adapt named desktop capabilities one by one.
+The website adapter intentionally exposes only public browser capabilities. Pointer animation completion, original MORB/CALI lifecycle behavior, and physical browser acceptance remain separately unverified and are not represented as complete.

@@ -41,7 +41,11 @@ def _knowledge(args, session):
 
 def _browser_dispatch(kind):
     def handler(args, session):
-        return {"execution_status": "accepted", "browser_dispatch": {"type": kind, **args}}
+        result = {"execution_status": "accepted", "browser_dispatch": {"type": kind, **args}}
+        request_id = getattr(session, "_tool_request_id", None)
+        if request_id:
+            result["request_id"] = request_id
+        return result
     return handler
 
 

@@ -101,6 +101,9 @@ class Visitor:
     revision:int=0
     requests:list=field(default_factory=list)
     lock:asyncio.Lock=field(default_factory=asyncio.Lock)
+    pending_tool_requests:dict[str,dict]=field(default_factory=dict)
+    completed_tool_requests:set[str]=field(default_factory=set)
+    tool_results:list[dict]=field(default_factory=list)
 
 class WebsiteHarness:
     def __init__(self,store:Path|None=None,catalog:dict|None=None):
@@ -413,7 +416,12 @@ class WebsiteHarness:
                     visitor._website_routes=self.routes
                     visitor._harness=self
                     args=tool_call.get('arguments') if isinstance(tool_call.get('arguments'),dict) else {}
+                    request_id=secrets.token_urlsafe(12)
+                    visitor._tool_request_id=request_id
+                    visitor.pending_tool_requests[request_id]={'tool':tool_call['name'],'arguments':args,'route':visitor.route,'created':time.monotonic()}
                     execution=website_tool_registry()[tool_call['name']].handler(args,visitor)
+                    if execution.get('execution_status') == 'completed':
+                        visitor.pending_tool_requests.pop(request_id,None)
                 return {'spoken_output':text,'speech_id':assistant.item_id,'action':action,'tool_call':tool_call,'tool_result':execution,'llm_source':'nvidia-nemotron' if intelligence=='nvidia' else 'local-llama.cpp','retrieval_id':None,'development_only':intelligence!='nvidia'}
             finally:
                 if owned:await client.aclose()
