@@ -84,6 +84,7 @@ ROOT=Path(__file__).resolve().parents[1]
 CANONICAL=ROOT/'Vault-Logic-System-Template'/'AIMS'
 sys.path.insert(0,str(CANONICAL))
 from memory_core import AIMSMemorySystem, ShortTermMemory  # supplied, unchanged
+from .website_tools import catalog as website_tool_catalog, registry as website_tool_registry
 
 PRIVATE_ROUTES=re.compile(r'^/(?:account|cart|checkout|api)(?:/|$)')
 PRIVATE_TEXT=re.compile(r'\b[^\s@]+@[^\s@]+\.[^\s@]+|\b(?:my password(?: is|:)|password\s*[:=]|verification token|reset token|my (?:street )?address|my phone|social security|credit card)\b',re.I)
@@ -300,7 +301,7 @@ class WebsiteHarness:
         if kind=='exit_demo' and visitor.demo_active:return {'type':'exit_demo'}
         return {'type':'stay'}
 
-    async def answer(self,visitor:Visitor,query:str,event:str='question',client:httpx.AsyncClient|None=None,*,record_user:bool=True,include_history:bool=True):
+    async def answer(self,visitor:Visitor,query:str,event:str='question',client:httpx.AsyncClient|None=None,*,record_user:bool=True,include_history:bool=True,tool_result:dict|None=None):
         if visitor.route not in self.routes:raise ValueError('Private customer pages are excluded from ORB conversation.')
         if PRIVATE_TEXT.search(query) or any(len(re.sub(r'\D','',number))>=10 for number in re.findall(r'\+?\d[\d ()\-.]{8,}\d',query)):
             return {'spoken_output':'Please keep personal contact details, passwords and private records out of this conversation. I can explain the product or the fictional demonstration.','action':{'type':'stay'},'llm_source':'privacy-boundary'}
@@ -334,6 +335,7 @@ class WebsiteHarness:
                 'next_logical_screen':next((demo['steps'][index+1]['screen'] for index,step in enumerate(demo['steps'][:-1]) if step['screen']==visitor.screen),None) if visitor.demo_active else None,
                 'available_screens':[{'screen':s['screen'],'title':s['title'],'target_id':s['targetId']} for s in demo['steps']] if visitor.demo_active else [],
                 'permitted_public_destinations':sorted(self.routes),'permitted_targets':[{key:target[key] for key in ['id','route','label']} for target in self.targets.values() if target['route']==visitor.route],
+                'available_website_tools':website_tool_catalog(),'last_tool_result':tool_result,
                 'published_context':[excerpt[:450] for excerpt in context],'fictional_case':compact_demo,
             }
             intelligence=os.getenv('ORBOT_INTELLIGENCE_PROVIDER','nvidia').strip().lower()
@@ -355,9 +357,9 @@ class WebsiteHarness:
                 action_schema={'type':'object','properties':{key:{'const':value} for key,value in permitted.items()},'required':list(permitted),'additionalProperties':False}
             else:
                 action_schema={'type':'object','properties':{'type':{'enum':['stay','show_screen','point','navigate','exit_demo']},'screen':{'type':['string','null'],'enum':list(self.steps)+[None]},'target_id':{'type':['string','null'],'enum':list(self.targets)+[step['targetId'] for step in self.steps.values()]+[None]},'route':{'type':['string','null'],'enum':sorted(self.routes)+[None]}},'required':['type'],'additionalProperties':False}
-            schema={'type':'object','properties':{'spoken_output':{'type':'string','maxLength':800},'action':action_schema},'required':['spoken_output','action'],'additionalProperties':False}
+            schema={'type':'object','properties':{'spoken_output':{'type':'string','maxLength':800},'action':action_schema,'tool_call':{'type':['object','null'],'properties':{'name':{'type':'string'},'arguments':{'type':'object'}},'required':['name','arguments'],'additionalProperties':False}},'required':['spoken_output','action'],'additionalProperties':False}
             model_context={
-                'role':'You are Pops, a concise and accurate guide to the current POPS website. Answer using the supplied current facts; current repository facts override older crawl excerpts and earlier conversation. Clearly distinguish the website from a downloadable application. If asked for the three Windows access routes, name exactly: standard Windows Guardian purchase, Open Door personally reviewed Windows assistance, and sponsor-funded Windows access. Do not list Membership as an access route: Membership is separate and is not an application license. Checkout and Open Door applications are not currently active through this website; sponsor contributions do not themselves grant a license. Preserve relevant prices and release qualifiers, and answer in one or two short complete sentences. Never claim Android is released, checkout is active, an installer is delivered, an unannounced cross-platform license exists, or a legal outcome is guaranteed. Do not expose or request private records. Return the required JSON.',
+                'role':'You are Pops, a concise and accurate guide to the current POPS website. Answer using the supplied current facts; current repository facts override older crawl excerpts and earlier conversation. Clearly distinguish the website from a downloadable application. If asked for the three Windows access routes, name exactly: standard Windows Guardian purchase, Open Door personally reviewed Windows assistance, and sponsor-funded Windows access. Do not list Membership as an access route: Membership is separate and is not an application license. Checkout and Open Door applications are not currently active through this website; sponsor contributions do not themselves grant a license. Preserve relevant prices and release qualifiers, and answer in one or two short complete sentences. Never claim Android is released, checkout is active, an installer is delivered, an unannounced cross-platform license exists, or a legal outcome is guaranteed. Do not expose or request private records. When a website capability is useful, independently select exactly one available_website_tools entry and return it as tool_call with name and arguments; otherwise use null. Return the required JSON.',
                 'page':visitor.route,
                 'event':event,
                 'product_facts':self.catalog.get('product_facts',{}),
@@ -409,6 +411,12 @@ class WebsiteHarness:
                 if revision!=visitor.revision:action={'type':'stay'}
                 if record_user:self.observe(visitor,{'kind':'conversation','role':'user','content':query[:2000],'event':event})
                 assistant=self.observe(visitor,{'kind':'conversation','role':'assistant','content':text,'objective':str(result.get('objective',''))[:200],'unresolved_question':str(result.get('unresolved_question',''))[:200]})
-                return {'spoken_output':text,'speech_id':assistant.item_id,'action':action,'llm_source':'nvidia-nemotron' if intelligence=='nvidia' else 'local-llama.cpp','retrieval_id':None,'development_only':intelligence!='nvidia'}
+                tool_call=result.get('tool_call') if isinstance(result.get('tool_call'),dict) else None
+                execution=None
+                if tool_call and tool_call.get('name') in website_tool_registry():
+                    visitor._website_routes=self.routes
+                    args=tool_call.get('arguments') if isinstance(tool_call.get('arguments'),dict) else {}
+                    execution=website_tool_registry()[tool_call['name']].handler(args,visitor)
+                return {'spoken_output':text,'speech_id':assistant.item_id,'action':action,'tool_call':tool_call,'tool_result':execution,'llm_source':'nvidia-nemotron' if intelligence=='nvidia' else 'local-llama.cpp','retrieval_id':None,'development_only':intelligence!='nvidia'}
             finally:
                 if owned:await client.aclose()

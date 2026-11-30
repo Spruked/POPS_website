@@ -70,6 +70,7 @@ class Question(BaseModel):
     event:str='question'
     demo_screen:str|None=Field(default=None,max_length=30)
     synthesize_tts:bool=False
+    tool_result:dict[str,Any]|None=None
 
 class Speech(BaseModel):
     model_config=ConfigDict(extra='forbid')
@@ -158,13 +159,13 @@ async def text(payload:Question,request:Request):
         if payload.event=='tour_stop' and not item.demo_active:harness.event(item,'start_demo',payload.route,payload.demo_screen)
         else:harness.event(item,'screen',payload.route,payload.demo_screen)
     elif item.route!=payload.route:harness.event(item,'page',payload.route)
-    try:result=await harness.answer(item,payload.transcript,payload.event)
+    try:result=await harness.answer(item,payload.transcript,payload.event,tool_result=payload.tool_result)
     except ValueError as error:raise HTTPException(400,str(error))
     except Exception:raise HTTPException(503,'The local model is unavailable or returned an invalid response. No model action was executed.')
     action=result['action']
     pulse={'cognitive_mode':'CONVERSATION','glow_intensity':.72}
     if action['type']=='point':pulse['semantic_target_id']=action['target_id']
-    return {'transcript':payload.transcript,'spoken_output':result['spoken_output'],'speech_id':result.get('speech_id'),'cognitive_pulse':pulse,'llm_source':result['llm_source'],'memory_context':'Relevant public copy and temporary visitor context from supplied A.I.M.S.','tts_audio_url':None,'tts_provider':os.getenv('ORB_TTS_PROVIDER','voicestudio').lower(),'tts_error':None,'action':action,'development_only':os.getenv('POPS_ORB_ENABLED')!='1'}
+    return {'transcript':payload.transcript,'spoken_output':result['spoken_output'],'speech_id':result.get('speech_id'),'cognitive_pulse':pulse,'llm_source':result['llm_source'],'memory_context':'Relevant public copy and temporary visitor context from supplied A.I.M.S.','tts_audio_url':None,'tts_provider':os.getenv('ORB_TTS_PROVIDER','voicestudio').lower(),'tts_error':None,'action':action,'tool_call':result.get('tool_call'),'tool_result':result.get('tool_result'),'development_only':os.getenv('POPS_ORB_ENABLED')!='1'}
 
 @app.get('/api/orb/capabilities')
 async def capabilities():
