@@ -294,12 +294,17 @@ export default function WebsiteFloatingOrb() {
         if (runIdRef.current === runId) {
           const pending=response.tool_result;
           if(pending?.execution_status==='accepted'&&pending.browser_dispatch){
-            if(toolContinuationDepthRef.current>=3){toolContinuationDepthRef.current=0;} else {
+            const continuationBudget=Number(import.meta.env.VITE_POPS_ORB_CONTINUATION_BUDGET||'12');
+            if(toolContinuationDepthRef.current>=continuationBudget){toolContinuationDepthRef.current=0;setVoiceStatus('Pops is pausing to reassess.');} else {
             toolContinuationDepthRef.current+=1;
             const requestId=String(pending.request_id||crypto.randomUUID());
             const dispatch=pending.browser_dispatch;
-            window.dispatchEvent(new CustomEvent('pops:website-tool-dispatch',{detail:dispatch}));
-            const continuationResponse=await reportWebsiteToolResult({request_id:requestId,tool_name:response.tool_call?.name||'website.browser',status:'completed',outcome:{dispatch,route:location.pathname},transcript:response.transcript});
+            const execution=new Promise<{status:'completed'|'failed'|'cancelled';outcome:Record<string,unknown>}>(resolve=>{
+              window.dispatchEvent(new CustomEvent('pops:website-tool-dispatch',{detail:{...dispatch,onResult:resolve}}));
+              window.setTimeout(()=>resolve({status:'failed',outcome:{error:'browser_execution_timeout',dispatch}}),5000);
+            });
+            const observed=await execution;
+            const continuationResponse=await reportWebsiteToolResult({request_id:requestId,tool_name:response.tool_call?.name||'website.browser',status:observed.status,outcome:observed.outcome,transcript:response.transcript});
             if(continuationResponse.ok){const envelope=await continuationResponse.json() as {continuation?:OrbResponse};if(envelope.continuation){await speakOutput(envelope.continuation);return;}}
             }
           } else {toolContinuationDepthRef.current=0;
@@ -857,7 +862,7 @@ export default function WebsiteFloatingOrb() {
     return()=>{window.removeEventListener('pagehide',cancel);window.removeEventListener('pops:demo-orb-presentation',demo);cancel();};
   },[stopFinalAudio,stopVoiceInput]);
   useEffect(()=>{const handle=(event:Event)=>applyOrbAction((event as CustomEvent<OrbAction>).detail,navigate);window.addEventListener('pops:orb-validated-action',handle);return()=>window.removeEventListener('pops:orb-validated-action',handle);},[navigate]);
-  useEffect(()=>{const handle=(event:Event)=>{const dispatch=(event as CustomEvent<Record<string,unknown>>).detail||{};if(dispatch.type==='navigate'&&typeof dispatch.route==='string')navigate(dispatch.route);if(dispatch.type==='point'&&typeof dispatch.target_id==='string')dispatchWebsiteOrbGuide({targetId:dispatch.target_id as never,reason:'website-tool'});if(dispatch.type==='scroll'&&typeof dispatch.target_id==='string'){const el=document.querySelector(`[data-orb-target="${CSS.escape(dispatch.target_id)}"]`);el?.scrollIntoView({behavior:'smooth',block:'center'});}if(dispatch.type==='listening.start')startVoiceActivationRef.current?.();if(dispatch.type==='listening.stop'){stopVoiceInput();setOrbState('idle');}if(dispatch.type==='listening.resume')startVoiceActivationRef.current?.();};window.addEventListener('pops:website-tool-dispatch',handle);return()=>window.removeEventListener('pops:website-tool-dispatch',handle);},[navigate,stopVoiceInput]);
+  useEffect(()=>{const handle=(event:Event)=>{const dispatch=(event as CustomEvent<Record<string,unknown>>).detail||{};const done=dispatch.onResult as ((result:{status:'completed'|'failed'|'cancelled';outcome:Record<string,unknown>})=>void)|undefined;if(dispatch.type==='navigate'&&typeof dispatch.route==='string'){navigate(dispatch.route);window.setTimeout(()=>done?.({status:location.pathname===dispatch.route?'completed':'failed',outcome:{route:location.pathname}}),250);return;}if(dispatch.type==='point'&&typeof dispatch.target_id==='string'){const target=getPointerTarget(dispatch.target_id);if(!target||target.route!==location.pathname){done?.({status:'failed',outcome:{error:'target_unavailable'}});return;}dispatchWebsiteOrbGuide({targetId:target.id,reason:'website-tool'});done?.({status:'completed',outcome:{target_id:target.id,verified:true}});return;}if(dispatch.type==='scroll'&&typeof dispatch.target_id==='string'){const el=document.querySelector(`[data-orb-target="${CSS.escape(dispatch.target_id)}"]`);if(!el){done?.({status:'failed',outcome:{error:'target_unavailable'}});return;}el.scrollIntoView({behavior:'smooth',block:'center'});window.setTimeout(()=>done?.({status:'completed',outcome:{target_id:dispatch.target_id,visible:el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().bottom<=innerHeight}}),300);return;}if(dispatch.type==='listening.start'||dispatch.type==='listening.resume'){startVoiceActivationRef.current?.();window.setTimeout(()=>done?.({status:voiceRecognitionRef.current?'completed':'failed',outcome:{listening:Boolean(voiceRecognitionRef.current)}}),300);return;}if(dispatch.type==='listening.stop'){stopVoiceInput();setOrbState('idle');done?.({status:voiceRecognitionRef.current?'failed':'completed',outcome:{listening:false}});return;}if(dispatch.type==='listening.status'){done?.({status:'completed',outcome:{listening:Boolean(voiceRecognitionRef.current),recording:mediaRecorderRef.current?.state==='recording'}});return;}done?.({status:'failed',outcome:{error:'unsupported_browser_dispatch'}});};window.addEventListener('pops:website-tool-dispatch',handle);return()=>window.removeEventListener('pops:website-tool-dispatch',handle);},[navigate,stopVoiceInput]);
   return (
     <>
       <WebsiteOrbPointerOverlay guide={guide} onDismiss={() => setGuide(null)} />

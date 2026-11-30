@@ -92,7 +92,7 @@ STOPWORDS=set('a an the i me my we our you your is are was were it this that to 
 
 @dataclass
 class Visitor:
-    memory:ShortTermMemory=field(default_factory=lambda:ShortTermMemory(capacity=10000))
+    memory:ShortTermMemory=field(default_factory=lambda:ShortTermMemory(capacity=20000))
     csrf:str=field(default_factory=lambda:secrets.token_urlsafe(32))
     touched:float=field(default_factory=time.monotonic)
     route:str='/'
@@ -230,20 +230,13 @@ class WebsiteHarness:
 
     def visitor(self,cookie:str|None):
         now=time.monotonic()
-        self.expire_sessions()
         if cookie in self.visitors:
             visitor=self.visitors[cookie];visitor.touched=now;return cookie,visitor,False
         if len(self.visitors)>=100:raise RuntimeError('Local visitor capacity reached.')
         key=secrets.token_urlsafe(36);visitor=Visitor();self.visitors[key]=visitor
         return key,visitor,True
 
-    def expire_sessions(self):
-        now=time.monotonic()
-        for key,value in list(self.visitors.items()):
-            if now-value.touched>1800:self.visitors.pop(key,None)
-
     def observe(self,visitor:Visitor,content:dict):
-        if visitor.memory.stats()['count']>=9000:raise ValueError('Session context limit reached. Clear the session to continue.')
         return visitor.memory.put(content,tags=['website-visitor-session'])
 
     def event(self,visitor:Visitor,kind:str,route:str,screen:str|None=None):
@@ -373,6 +366,7 @@ class WebsiteHarness:
                 'retrieved_public_context':[excerpt[:650 if event=='page_intro' else 1000] for excerpt in context[:3 if event=='page_intro' else 8]],
                 'crawl_provenance':self.crawl30['descriptor'] if self.crawl30 and event!='page_intro' else None,
                 'permitted_targets':[] if event=='page_intro' else [{'id':target['id'],'route':target['route'],'label':target['label']} for target in self.targets.values() if target['route']==visitor.route],
+                'runtime_instructions':instructions,
             }
             if event=='page_intro':
                 model_context['page_intro_contract']=f'You are speaking about the current page labelled {current_page_label!r}. On first_visit, introduce yourself naturally as Pops and explain how POPS can help parents. Engage with the current page as appropriate. On page arrival, use the visitor context to decide what to say and how much detail is useful; avoid unnecessary repetition. Use only current page facts; never replace the page name with "this page" or invent capabilities or human experiences.'
