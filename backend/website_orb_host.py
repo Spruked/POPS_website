@@ -202,6 +202,10 @@ async def website_tools_invoke(payload:dict[str,Any],request:Request):
     tools=website_tool_registry(); tool=tools.get(name)
     if tool is None: raise HTTPException(404,'Unknown website capability.')
     if not isinstance(arguments,dict): raise HTTPException(400,'Tool arguments must be an object.')
+    schema=tool.input_schema
+    required=set(schema.get('required',[])); properties=set(schema.get('properties',{}))
+    if required-set(arguments): raise HTTPException(400,'Missing required tool arguments.')
+    if schema.get('additionalProperties') is False and set(arguments)-properties: raise HTTPException(400,'Unknown tool arguments.')
     item._website_routes=request.app.state.harness.routes
     try: result=tool.handler(arguments,item)
     except (KeyError,TypeError,ValueError) as error: raise HTTPException(400,str(error)) from error
