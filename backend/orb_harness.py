@@ -106,6 +106,7 @@ class WebsiteHarness:
         self.routes={page['route'] for page in self.catalog['pages']}
         self.targets={target['id']:target for target in self.catalog['targets']}
         self.crawl30=self._load_crawl30()
+        self.crawl35=self._load_crawl35()
         self.steps={step['screen']:step for step in self.catalog['demo']['steps']}
         self.visitors:dict[str,Visitor]={}
         self.public=AIMSMemorySystem(store or ROOT/'.local/orb/public-memory',matrix_id='pops_public_website',security_mode='visual')
@@ -145,6 +146,22 @@ class WebsiteHarness:
             'routes':{item.get('route'):item.get('category') for item in context.get('route_classification',{}).get('routes',[])},
             'valid_chunks':{item.get('chunk_id') for item in context.get('source_validation',{}).get('checks',[]) if item.get('status')=='VALID'},
         }
+
+    def _load_crawl35(self):
+        base=ROOT/'data/orb-context/crawl35'
+        try:
+            manifest=json.loads((base/'export/EXPORT_MANIFEST.json').read_text())
+            supplement=json.loads((base/'supplement/SUPPLEMENT_MANIFEST.json').read_text())
+            semantic=json.loads((base/'supplement/semantic_analysis_crawl35.json').read_text())
+            pointers=json.loads((base/'supplement/pointer/pointer_plot_map.json').read_text())
+            outcome=json.loads((base/'supplement/verification/pointer_verification_outcome.json').read_text())
+        except (FileNotFoundError,json.JSONDecodeError):
+            return None
+        if manifest.get('project_id')!='8' or manifest.get('crawl_id')!='35' or manifest.get('domain')!='www.popsproof.com':
+            raise ValueError('Unexpected Crawl 35 provenance.')
+        if supplement.get('verified_project',{}).get('crawl_id')!='35' or pointers.get('record_count')!=2359:
+            raise ValueError('Crawl 35 supplementary artifacts failed integrity checks.')
+        return {'manifest':manifest,'supplement':supplement,'semantic':semantic,'pointers':pointers,'verification':outcome}
 
     def _crawl_retrieval(self,query:str,limit:int=3):
         scan=self.crawl30
@@ -250,6 +267,11 @@ class WebsiteHarness:
         canonical.sort(key=lambda item:(-item[0],item[1]['route']!=visitor.route,item[1]['route']))
         context.extend(f"[Current POPS repository page {page['route']}] {page['text'][:900]}" for _,page in canonical[:2])
         context.extend(self._crawl_retrieval(query))
+        if self.crawl35:
+            terms=set(re.findall(r'[a-z][a-z0-9-]{2,}',query.lower()))
+            for record in self.crawl35['semantic']:
+                if record.get('url','').replace('https://www.popsproof.com','') == visitor.route or any(term in json.dumps(record.get('semantic_analysis','')).lower() for term in terms):
+                    context.append('[Crawl 35 semantic context] '+json.dumps(record.get('semantic_analysis',{}),ensure_ascii=False)[:900])
         contents=[item.content for item in visitor.memory.all_items()]
         turns=[item for item in contents if item.get('kind')=='conversation']
         recent=turns[-6:]

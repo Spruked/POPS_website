@@ -1,0 +1,102 @@
+{
+  "schema": "orb_weaver.pointer_verification_capture.v1",
+  "covered_routes": [],
+  "failed_routes": [
+    "/account",
+    "/access",
+    "/",
+    "/lexicon",
+    "/missouri-fathers-rights/paternity-enforcement",
+    "/beta",
+    "/missouri-fathers-rights",
+    "/support",
+    "/desktop-app",
+    "/beta-signup",
+    "/faq",
+    "/ios",
+    "/android",
+    "/early-adopters",
+    "/see-pops-in-action",
+    "/product-demo",
+    "/counsel-handoff",
+    "/how-you-use-it",
+    "/installation",
+    "/cart",
+    "/events",
+    "/noted-counsel",
+    "/policies-procedures",
+    "/privacy",
+    "/terms",
+    "/declaration",
+    "/pledge",
+    "/about"
+  ],
+  "eligible_route_count": 28,
+  "batch_count": 4,
+  "batches": [
+    {
+      "batch": 0,
+      "routes": [
+        "/account",
+        "/access",
+        "/",
+        "/lexicon",
+        "/missouri-fathers-rights/paternity-enforcement",
+        "/beta",
+        "/missouri-fathers-rights",
+        "/support"
+      ],
+      "status": "failed",
+      "resumed": false,
+      "error": "Command '['/usr/bin/node', '/app/backend/app/orb/pointer_recovery_capture.js', '[\"https://www.popsproof.com/account\", \"https://www.popsproof.com/access\", \"https://www.popsproof.com/\", \"https://www.popsproof.com/lexicon\", \"https://www.popsproof.com/missouri-fathers-rights/paternity-enforcement\", \"https://www.popsproof.com/beta\", \"https://www.popsproof.com/missouri-fathers-rights\", \"https://www.popsproof.com/support\"]', '/app/vault_system/clients/www.popsproof.com/runs/7/verification/orb/pointer_recovery_capture/batch_000/browser_capture.json', '2', '/app/vault_system/clients/www.popsproof.com/runs/7/verification/orb/pointer_recovery_capture/batch_000']' timed out after 300 seconds",
+      "completed_at": "2026-11-30T07:58:14.415309+00:00"
+    },
+    {
+      "batch": 1,
+      "routes": [
+        "/desktop-app",
+        "/beta-signup",
+        "/faq",
+        "/ios",
+        "/android",
+        "/early-adopters",
+        "/see-pops-in-action",
+        "/product-demo"
+      ],
+      "status": "failed",
+      "resumed": false,
+      "error": "Command '['/usr/bin/node', '/app/backend/app/orb/pointer_recovery_capture.js', '[\"https://www.popsproof.com/desktop-app\", \"https://www.popsproof.com/beta-signup\", \"https://www.popsproof.com/faq\", \"https://www.popsproof.com/ios\", \"https://www.popsproof.com/android\", \"https://www.popsproof.com/early-adopters\", \"https://www.popsproof.com/see-pops-in-action\", \"https://www.popsproof.com/product-demo\"]', '/app/vault_system/clients/www.popsproof.com/runs/7/verification/orb/pointer_recovery_capture/batch_001/browser_capture.json', '2', '/app/vault_system/clients/www.popsproof.com/runs/7/verification/orb/pointer_recovery_capture/batch_001']' timed out after 300 seconds",
+      "completed_at": "2026-11-30T08:03:15.046172+00:00"
+    },
+    {
+      "batch": 2,
+      "routes": [
+        "/counsel-handoff",
+        "/how-you-use-it",
+        "/installation",
+        "/cart",
+        "/events",
+        "/noted-counsel",
+        "/policies-procedures",
+        "/privacy"
+      ],
+      "status": "failed",
+      "resumed": false,
+      "error": "Command '['/usr/bin/node', '/app/backend/app/orb/pointer_recovery_capture.js', '[\"https://www.popsproof.com/counsel-handoff\", \"https://www.popsproof.com/how-you-use-it\", \"https://www.popsproof.com/installation\", \"https://www.popsproof.com/cart\", \"https://www.popsproof.com/events\", \"https://www.popsproof.com/noted-counsel\", \"https://www.popsproof.com/policies-procedures\", \"https://www.popsproof.com/privacy\"]', '/app/vault_system/clients/www.popsproof.com/runs/7/verification/orb/pointer_recovery_capture/batch_002/browser_capture.json', '2', '/app/vault_system/clients/www.popsproof.com/runs/7/verification/orb/pointer_recovery_capture/batch_002']' timed out after 300 seconds",
+      "completed_at": "2026-11-30T08:08:15.392838+00:00"
+    },
+    {
+      "batch": 3,
+      "routes": [
+        "/terms",
+        "/declaration",
+        "/pledge",
+        "/about"
+      ],
+      "status": "failed",
+      "resumed": false,
+      "error": "Command '['/usr/bin/node', '/app/backend/app/orb/pointer_recovery_capture.js', '[\"https://www.popsproof.com/terms\", \"https://www.popsproof.com/declaration\", \"https://www.popsproof.com/pledge\", \"https://www.popsproof.com/about\"]', '/app/vault_system/clients/www.popsproof.com/runs/7/verification/orb/pointer_recovery_capture/batch_003/browser_capture.json', '2', '/app/vault_system/clients/www.popsproof.com/runs/7/verification/orb/pointer_recovery_capture/batch_003']' timed out after 300 seconds",
+      "completed_at": "2026-11-30T08:13:15.792550+00:00"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "sources": {
+    "pointer_plot_map": "\\\\wsl$\\Ubuntu\\home\\bryan\\projects\\Orb_Weaver\\vault_system\\clients\\www.popsproof.com\\website_orb_context\\pointer_plot_map.json",
+    "semantic_analysis": "\\\\wsl$\\Ubuntu\\home\\bryan\\projects\\Orb_Weaver\\vault_system\\databases\\orb_weaver.db; table crawled_pages; where crawl_job_id=35",
+    "reconciliation": "\\\\wsl$\\Ubuntu\\home\\bryan\\projects\\Orb_Weaver\\vault_system\\clients\\www.popsproof.com\\runs\\7\\reconciliation",
+    "verification": "\\\\wsl$\\Ubuntu\\home\\bryan\\projects\\Orb_Weaver\\vault_system\\clients\\www.popsproof.com\\runs\\7\\verification\\orb",
+    "baseline": "\\\\wsl$\\Ubuntu\\home\\bryan\\projects\\Orb_Weaver\\vault_system\\clients\\www.popsproof.com\\runs\\7\\baseline\\orb"
+  },
+  "created_utc": "2026-11-30T08:30:36.4866807Z",
+  "included_files": [
+    "semantic_analysis_crawl35.json",
+    "SUPPLEMENT_MANIFEST.json",
+    "baseline\\baseline_pointer_map.json",
+    "pointer\\pointer_plot_map.json",
+    "reconciliation\\pointer_authority.json",
+    "reconciliation\\pointer_recovery.json",
+    "verification\\pointer_map.json",
+    "verification\\pointer_verification_capture.json",
+    "verification\\pointer_verification_outcome.json"
+  ],
+  "verified_project": {
+    "crawl_id": "35",
+    "domain": "www.popsproof.com",
+    "pages": 31,
+    "id": "8",
+    "name": "Pro Prime Series"
+  },
+  "notes": [
+    "Read-only acquisition; Orb Weaver source files were not modified or moved.",
+    "Semantic analysis exported as 31 per-page records from the authoritative vault database.",
+    "Pointer and verification artifacts are included as found; runtime readiness is not asserted by this export."
+  ],
+  "export": "POPSProof Crawl 35 supplementary ORB artifacts"
+}

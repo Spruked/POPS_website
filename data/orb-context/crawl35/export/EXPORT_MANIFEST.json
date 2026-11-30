@@ -1,0 +1,26 @@
+{
+  "crawl_id": "35",
+  "domain": "www.popsproof.com",
+  "project_id": "8",
+  "export": "POPSProof Crawl 35 ORB export",
+  "notes": [
+    "Copy-only export; originals were not moved or modified.",
+    "The crawl and audit JSON files contain the crawl intelligence fields; no separate ORB package files were present in this project folder.",
+    "audit_20.json and latest_report.json are included as found."
+  ],
+  "pages_crawled": 31,
+  "crawl_status": "completed",
+  "source": "\\\\wsl$\\Ubuntu\\home\\bryan\\projects\\Orb_Weaver\\vault_system\\reports\\8_pro_prime_series",
+  "source_files": [
+    "audit_13.json",
+    "audit_17.json",
+    "audit_20.json",
+    "crawl_24.json",
+    "crawl_26.json",
+    "crawl_30.json",
+    "crawl_35.json",
+    "latest_report.json"
+  ],
+  "project": "Pro Prime Series",
+  "created_utc": "2026-11-30T08:21:01.8430020Z"
+}
