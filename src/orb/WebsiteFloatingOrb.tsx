@@ -729,8 +729,8 @@ export default function WebsiteFloatingOrb() {
         x: cursorNudgeRef.current.x + (nudgeTarget.x - cursorNudgeRef.current.x) * nudgeEase,
         y: cursorNudgeRef.current.y + (nudgeTarget.y - cursorNudgeRef.current.y) * nudgeEase,
       };
-      const acceleration = guideTarget ? 4.2 : isAddressed ? 5.5 : 1.15;
-      const drag = isAddressed ? 0.86 : 0.992;
+      const acceleration = guideTarget ? 4.2 : isAddressed ? 5.5 : repelStrength ? 1.8 : 1.15;
+      const drag = isAddressed ? 0.86 : repelStrength ? 0.9 : 0.992;
       const nextVelocity = {
         x: (velocity.x + (desiredVelocity.x - velocity.x) * acceleration * dt) * drag,
         y: (velocity.y + (desiredVelocity.y - velocity.y) * acceleration * dt) * drag,

@@ -501,6 +501,11 @@
   100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); }
 }
 
+@keyframes website-orb-cursor-ping {
+  0% { opacity: .95; transform: translate(-50%, -50%) scale(.35); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
+}
+
 @media (max-width: 720px) {
   .website-orb {
     width: var(--orb-size, 175px);

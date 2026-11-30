@@ -9,6 +9,7 @@ import DownloadPage from "./pages/DownloadPage";
 import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import CounselHandoffPage from "./pages/CounselHandoffPage";
+import MissouriFormsPage from "./pages/MissouriFormsPage";
 import EventsPage from "./pages/EventsPage";
 import AccountPortalPage from "./pages/AccountPortalPage";
 import DeclarationPage from "./pages/DeclarationPage";
@@ -61,6 +62,7 @@ function App() {
           <Route path="/attorney-referral" element={<Navigate to="/noted-counsel" replace />} />
           <Route path="/noted-counsel" element={<NotedAttorneysPage />} />
           <Route path="/counsel-handoff" element={<CounselHandoffPage />} />
+          <Route path="/missouri-forms" element={<MissouriFormsPage />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/account" element={<AccountPortalPage />} />
           <Route path="/account/verify" element={<AccountPortalPage />} />
