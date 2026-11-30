@@ -214,15 +214,27 @@ async def _transcribe_with_faster_whisper(audio_bytes: bytes, filename: str, con
   if not audio_bytes:
     raise HTTPException(status_code=400, detail="No audio was received.")
 
-  stt_url = os.getenv("FASTER_WHISPER_STT_URL", "http://127.0.0.1:13000/stt")
+  stt_provider = os.getenv("ORBOT_STT_PROVIDER", "voicestudio").strip().lower()
+  if stt_provider == "voicestudio":
+    base_url = os.getenv("ORBOT_VOICESTUDIO_URL", "http://127.0.0.1:3900").rstrip("/")
+    stt_url = f"{base_url}/v1/audio/transcriptions"
+    files = {"file": (filename or "website-orb.webm", audio_bytes, content_type)}
+    data = {
+      "model": os.getenv("ORBOT_VOICESTUDIO_STT_MODEL", "Systran/faster-whisper-large-v3"),
+      "response_format": "json",
+    }
+  else:
+    stt_url = os.getenv("FASTER_WHISPER_STT_URL", "").strip()
+    files = {"file": (filename or "website-orb.webm", audio_bytes, content_type)}
+    data = None
+    if not stt_url:
+      raise HTTPException(status_code=503, detail="Voice Studio speech recognition is not configured.")
   last_error: Exception | None = None
   for attempt in range(2):
     try:
       async with httpx.AsyncClient(timeout=45) as client:
-        response = await client.post(
-          stt_url,
-          files={"file": (filename or "website-orb.webm", audio_bytes, content_type)},
-        )
+        vs_key = os.getenv("ORBOT_VOICESTUDIO_API_KEY", "").strip()
+        response = await client.post(stt_url, files=files, data=data, headers={"Authorization": f"Bearer {vs_key}"} if vs_key else None)
         response.raise_for_status()
         payload = response.json()
         if not isinstance(payload, dict):
@@ -280,8 +292,16 @@ def _local_fallback_answer(transcript: str) -> str:
 
 
 async def _llm_orb_spoken_output(transcript: str, pulse: dict[str, Any]) -> tuple[str, str]:
-  llm_url = _local_llm_url()
-  model = os.getenv("LOCAL_LLM_MODEL", "").strip()
+  intelligence_provider = os.getenv("ORBOT_INTELLIGENCE_PROVIDER", "nvidia").strip().lower()
+  if intelligence_provider == "nvidia":
+    api_key = os.getenv("NVIDIA_API_KEY", "").strip()
+    if not api_key:
+      return "Pops intelligence is not configured yet.", "nvidia-unconfigured"
+    llm_url = os.getenv("ORBOT_NVIDIA_API_URL", "https://integrate.api.nvidia.com/v1").rstrip("/") + "/chat/completions"
+    model = os.getenv("ORBOT_NVIDIA_MODEL", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning").strip()
+  else:
+    llm_url = _local_llm_url()
+    model = os.getenv("LOCAL_LLM_MODEL", "").strip()
   timeout = float(os.getenv("LOCAL_LLM_TIMEOUT_SECONDS", "90"))
   if not llm_url:
     return "The POPS language model is unavailable right now.", "llm-error"
@@ -298,7 +318,9 @@ async def _llm_orb_spoken_output(transcript: str, pulse: dict[str, Any]) -> tupl
   try:
     async with httpx.AsyncClient(timeout=timeout) as client:
       normalized_llm_url = llm_url.rstrip("/")
-      if normalized_llm_url.endswith("/v1"):
+      if intelligence_provider == "nvidia":
+        completions_url = normalized_llm_url
+      elif normalized_llm_url.endswith("/v1"):
         completions_url = f"{normalized_llm_url}/chat/completions"
       elif normalized_llm_url.endswith("/v1/chat/completions"):
         completions_url = normalized_llm_url
@@ -312,8 +334,10 @@ async def _llm_orb_spoken_output(transcript: str, pulse: dict[str, Any]) -> tupl
             "model": model,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": float(os.getenv("LOCAL_LLM_TEMPERATURE", "0.35")),
-            "max_tokens": int(os.getenv("LOCAL_LLM_NUM_PREDICT", "32")),
+            "max_tokens": int(os.getenv("ORBOT_NVIDIA_MAX_TOKENS" if intelligence_provider == "nvidia" else "LOCAL_LLM_NUM_PREDICT", "1024" if intelligence_provider == "nvidia" else "32")),
+            **({"response_format": {"type": "json_object"}} if intelligence_provider == "nvidia" else {}),
           },
+          headers={"Authorization": f"Bearer {os.getenv('NVIDIA_API_KEY')}"} if intelligence_provider == "nvidia" else None,
         )
       else:
         response = await client.post(
@@ -344,7 +368,7 @@ async def _llm_orb_spoken_output(transcript: str, pulse: dict[str, Any]) -> tupl
   text = " ".join(str(text).strip().split())
   if not text:
     return "The POPS language model did not return a final answer.", "llm-error"
-  return text[:360], "local-llm"
+  return text[:360], "nvidia-nemotron" if intelligence_provider == "nvidia" else "local-llm"
 
 
 def _tts_digest(text: str, provider: str, voice: str, model: str) -> str:
@@ -380,8 +404,13 @@ async def _synthesize_orb_tts(text: str, provider: str | None = None) -> tuple[s
     return None, None, "No TTS text was provided."
 
   TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-  active_provider = (provider or os.getenv("ORB_TTS_PROVIDER", "kokoro")).lower()
-  if active_provider == "qwen":
+  active_provider = (provider or os.getenv("ORB_TTS_PROVIDER", "voicestudio")).lower()
+  if active_provider == "voicestudio":
+    url = os.getenv("ORBOT_VOICESTUDIO_URL", "http://127.0.0.1:3900").rstrip("/") + "/v1/audio/speech"
+    model = os.getenv("ORBOT_VOICESTUDIO_MODEL", "omnivoice")
+    voice = os.getenv("ORBOT_VOICESTUDIO_VOICE", "40d388b3")
+    payload_mode = "voicestudio"
+  elif active_provider == "qwen":
     url = os.getenv("ORB_TTS_QWEN_URL", "").strip()
     model = os.getenv("ORB_TTS_QWEN_MODEL", "qwen-tts")
     voice = os.getenv("ORB_TTS_QWEN_VOICE", "OrbWeaver")
@@ -406,7 +435,9 @@ async def _synthesize_orb_tts(text: str, provider: str | None = None) -> tuple[s
     if target.exists() and target.stat().st_size > 44:
       return f"/api/orb/tts/{target.name}", active_provider, None
 
-    if payload_mode == "kokoro-direct":
+    if payload_mode == "voicestudio":
+      payload = {"model": model, "voice": voice, "input": cleaned, "response_format": "wav"}
+    elif payload_mode == "kokoro-direct":
       payload = {"text": cleaned, "voice": voice, "model": model, "format": os.getenv("ORB_TTS_KOKORO_FORMAT", "wav")}
     elif payload_mode == "qwen-custom":
       payload = {
@@ -425,7 +456,8 @@ async def _synthesize_orb_tts(text: str, provider: str | None = None) -> tuple[s
     tmp = Path(tmp_name)
     try:
       async with httpx.AsyncClient(timeout=float(os.getenv("ORB_TTS_TIMEOUT_SECONDS", "45"))) as client:
-        response = await client.post(url, json=payload)
+        vs_key = os.getenv("ORBOT_VOICESTUDIO_API_KEY", "").strip()
+        response = await client.post(url, json=payload, headers={"Authorization": f"Bearer {vs_key}"} if vs_key else None)
         response.raise_for_status()
         await _write_tts_response(response, tmp)
       if tmp.stat().st_size <= 44:

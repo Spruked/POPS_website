@@ -25,6 +25,12 @@
 			header_up X-Forwarded-Proto https
 		}
 	}
+	@orb path /api/orb/*
+	handle @orb {
+		reverse_proxy 127.0.0.1:{$POPS_ORB_PORT} {
+			header_up X-Forwarded-Proto https
+		}
+	}
 	handle /api/* {
 		header Content-Type application/json
 		respond `{"error":"Service unavailable"}` 503

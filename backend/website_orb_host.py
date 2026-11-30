@@ -1,4 +1,4 @@
-"""Explicitly development-only website ORB host. No customer database imports."""
+"""Website ORB host. No customer database imports."""
 import asyncio
 from contextlib import asynccontextmanager
 import json
@@ -35,9 +35,9 @@ app.router.lifespan_context=lifespan
 
 @app.middleware('http')
 async def boundaries(request,call_next):
-    if os.getenv('POPS_ORB_DEVELOPMENT')!='1':
+    if os.getenv('POPS_ORB_ENABLED')!='1' and os.getenv('POPS_ORB_DEVELOPMENT')!='1':
         from fastapi.responses import JSONResponse
-        return JSONResponse({'detail':'This development-only ORB host is disabled.'},status_code=503)
+        return JSONResponse({'detail':'The ORB service is disabled.'},status_code=503)
     if request.url.path.startswith('/api/checkout') or request.url.path in {'/api/orb/tools/run','/api/orb/tts'}:
         from fastapi.responses import JSONResponse
         return JSONResponse({'detail':'Payments, native tools and persistent text-to-speech writes are disabled in this development host.'},status_code=503)
@@ -136,7 +136,7 @@ async def speech(payload:Speech,request:Request):
 async def session(request:Request,response:Response):
     key,item,created=visitor(request,csrf=False)
     if created:response.set_cookie(COOKIE,key,httponly=True,samesite='strict',path='/api/orb')
-    return {'csrfToken':item.csrf,'development_only':True,'idle_expiry_seconds':1800,'memory':'supplied A.I.M.S. ShortTermMemory; no durable visitor transcripts'}
+    return {'csrfToken':item.csrf,'development_only':os.getenv('POPS_ORB_ENABLED')!='1','idle_expiry_seconds':1800,'memory':'supplied A.I.M.S. ShortTermMemory; no durable visitor transcripts'}
 
 @app.post('/api/orb/session/clear')
 async def clear(request:Request,response:Response):
@@ -165,9 +165,9 @@ async def text(payload:Question,request:Request):
     except ValueError as error:raise HTTPException(400,str(error))
     except Exception:raise HTTPException(503,'The local model is unavailable or returned an invalid response. No model action was executed.')
     action=result['action']
-    pulse={'cognitive_mode':'DEVELOPMENT_CONVERSATION','glow_intensity':.72}
+    pulse={'cognitive_mode':'CONVERSATION','glow_intensity':.72}
     if action['type']=='point':pulse['semantic_target_id']=action['target_id']
-    return {'transcript':payload.transcript,'spoken_output':result['spoken_output'],'speech_id':result.get('speech_id'),'cognitive_pulse':pulse,'llm_source':result['llm_source'],'memory_context':'Relevant public copy and temporary visitor context from supplied A.I.M.S.','tts_audio_url':None,'tts_provider':os.getenv('ORB_TTS_PROVIDER','kokoro').lower(),'tts_error':None,'action':action,'development_only':True}
+    return {'transcript':payload.transcript,'spoken_output':result['spoken_output'],'speech_id':result.get('speech_id'),'cognitive_pulse':pulse,'llm_source':result['llm_source'],'memory_context':'Relevant public copy and temporary visitor context from supplied A.I.M.S.','tts_audio_url':None,'tts_provider':os.getenv('ORB_TTS_PROVIDER','voicestudio').lower(),'tts_error':None,'action':action,'development_only':os.getenv('POPS_ORB_ENABLED')!='1'}
 
 @app.get('/api/orb/capabilities')
 async def capabilities():
@@ -176,11 +176,13 @@ async def capabilities():
     # The legacy host reports its historical default URL as "configured" even
     # when no STT provider was supplied. This development route requires an
     # explicit provider and must advertise the same condition to the browser.
-    original['stt']={'configured':bool(os.getenv('FASTER_WHISPER_STT_URL')),'url':os.getenv('FASTER_WHISPER_STT_URL','')}
-    tts_provider=os.getenv('ORB_TTS_PROVIDER','kokoro').lower()
-    tts_url=os.getenv('ORB_TTS_QWEN_URL','') if tts_provider=='qwen' else os.getenv('ORB_TTS_KOKORO_URL','http://127.0.0.1:8880/speak')
-    tts_voice=os.getenv('ORB_TTS_QWEN_VOICE','Vivian') if tts_provider=='qwen' else os.getenv('ORB_TTS_KOKORO_VOICE','am_echo')
-    return {**original,'status':'development-only','website_context':crawl,'tts':{**original.get('tts',{}),'provider':tts_provider,'configured':bool(tts_url),'voice':tts_voice,'fallback_provider':None,'transport':'session-authorized transient WAV; configured natural voice only; synthesis failure returns no audio'},'local_llm':{'configured':True,'url':os.getenv('POPS_LLAMA_BASE_URL','http://127.0.0.1:16520'),'model':os.getenv('POPS_LLAMA_MODEL') or 'discovered from /v1/models'},'memory':{'canonical':'Vault-Logic-System-Template/AIMS/memory_core','visitor_storage':'volatile short-term memory','durable_storage':'public published website copy only'},'governance':'Production TPC/Correspondence/Doctrine integration deferred by owner; local action validation only.'}
+    stt_provider=os.getenv('ORBOT_STT_PROVIDER','voicestudio').lower()
+    stt_url=os.getenv('ORBOT_VOICESTUDIO_URL','http://127.0.0.1:3900').rstrip('/') + '/v1/audio/transcriptions' if stt_provider=='voicestudio' else os.getenv('FASTER_WHISPER_STT_URL','')
+    tts_provider=os.getenv('ORB_TTS_PROVIDER',os.getenv('ORBOT_TTS_PROVIDER','voicestudio')).lower()
+    tts_url=os.getenv('ORBOT_VOICESTUDIO_URL','http://127.0.0.1:3900').rstrip('/') + '/v1/audio/speech' if tts_provider=='voicestudio' else ''
+    tts_voice=os.getenv('ORBOT_VOICESTUDIO_VOICE','40d388b3')
+    intelligence=os.getenv('ORBOT_INTELLIGENCE_PROVIDER','nvidia').lower()
+    return {**original,'status':'production' if os.getenv('POPS_ORB_ENABLED')=='1' else 'development-only','website_context':crawl,'stt':{'provider':stt_provider,'configured':bool(stt_url),'url':stt_url},'tts':{**original.get('tts',{}),'provider':tts_provider,'configured':bool(tts_url),'voice':tts_voice,'fallback_provider':None,'transport':'session-authorized transient WAV; configured natural voice only; synthesis failure returns no audio'},'intelligence':{'provider':intelligence,'configured':bool(os.getenv('NVIDIA_API_KEY')),'model':os.getenv('ORBOT_NVIDIA_MODEL','nvidia/nemotron-3-nano-omni-30b-a3b-reasoning')},'local_llm':{'configured':False,'url':None,'model':None},'memory':{'canonical':'Vault-Logic-System-Template/AIMS/memory_core','visitor_storage':'volatile short-term memory','durable_storage':'public published website copy only'},'governance':'Production TPC/Correspondence/Doctrine integration deferred by owner; local action validation only.'}
 
 def requested_crawl_metadata(harness):
     scan=getattr(harness,'crawl30',None)

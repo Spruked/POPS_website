@@ -311,9 +311,15 @@ class WebsiteHarness:
                 'permitted_public_destinations':sorted(self.routes),'permitted_targets':[{key:target[key] for key in ['id','route','label']} for target in self.targets.values() if target['route']==visitor.route],
                 'published_context':[excerpt[:450] for excerpt in context],'fictional_case':compact_demo,
             }
-            base=os.getenv('POPS_LLAMA_BASE_URL','http://127.0.0.1:16520').rstrip('/')
-            parsed=urlparse(base)
-            if parsed.scheme!='http' or parsed.hostname not in {'127.0.0.1','localhost','::1'}:raise RuntimeError('Development inference must remain on loopback.')
+            intelligence=os.getenv('ORBOT_INTELLIGENCE_PROVIDER','nvidia').strip().lower()
+            if intelligence=='nvidia':
+                base=os.getenv('ORBOT_NVIDIA_API_URL','https://integrate.api.nvidia.com/v1').rstrip('/')
+                model_name=os.getenv('ORBOT_NVIDIA_MODEL','nvidia/nemotron-3-nano-omni-30b-a3b-reasoning')
+            else:
+                base=os.getenv('POPS_LLAMA_BASE_URL','http://127.0.0.1:16520').rstrip('/')
+                model_name=None
+                parsed=urlparse(base)
+                if parsed.scheme!='http' or parsed.hostname not in {'127.0.0.1','localhost','::1'}:raise RuntimeError('Development inference must remain on loopback.')
             owned=client is None
             if owned:client=httpx.AsyncClient(timeout=float(os.getenv('POPS_LLAMA_TIMEOUT_SECONDS','180')),trust_env=False)
             if event=='page_intro':
@@ -351,8 +357,12 @@ class WebsiteHarness:
                     'people':[person.get('name',person.get('id','')) for person in compact_demo['people']],
                 }
             try:
-                request_payload={'messages':[{'role':'system','content':json.dumps(model_context,ensure_ascii=False)},*(history[-4:] if include_history else []),{'role':'user','content':query[:1000]}],'response_format':{'type':'json_schema','json_schema':{'name':'pops_website_response','strict':True,'schema':schema}},'temperature':.25,'max_tokens':100 if event=='page_intro' else 180}
-                if os.getenv('POPS_LLAMA_WINDOWS_BRIDGE') == '1':
+                request_payload={'messages':[{'role':'system','content':json.dumps(model_context,ensure_ascii=False)},*(history[-4:] if include_history else []),{'role':'user','content':query[:1000]}],'response_format':{'type':'json_schema','json_schema':{'name':'pops_website_response','strict':True,'schema':schema}},'temperature':.25,'max_tokens':1024 if intelligence=='nvidia' else (100 if event=='page_intro' else 180)}
+                if intelligence=='nvidia':
+                    request_payload['model']=model_name
+                    response=await client.post(base+'/chat/completions',json=request_payload,headers={'Authorization':f"Bearer {os.getenv('NVIDIA_API_KEY','')}"})
+                    response.raise_for_status();payload=response.json()
+                elif os.getenv('POPS_LLAMA_WINDOWS_BRIDGE') == '1':
                     models=await _windows_llama_json(base+'/v1/models')
                     request_payload['model']=_select_llama_model(models)
                     payload=await _windows_llama_json(base+'/v1/chat/completions',request_payload)
@@ -361,7 +371,11 @@ class WebsiteHarness:
                     request_payload['model']=_select_llama_model(models.json())
                     response=await client.post(base+'/v1/chat/completions',json=request_payload)
                     response.raise_for_status();payload=response.json()
-                raw=payload['choices'][0]['message']['content'];result=json.loads(raw)
+                message=payload['choices'][0]['message']
+                raw=message.get('content') or message.get('reasoning_content','')
+                match=re.search(r'\{\s*"spoken_output"[\s\S]*\}\s*$',raw)
+                if match: raw=match.group(0)
+                result=json.loads(raw)
                 text=' '.join(str(result.get('spoken_output','')).split())[:1000]
                 if not text:raise ValueError('The local model returned no answer.')
                 action=self.validate_action(visitor,result.get('action',{}) if isinstance(result.get('action',{}),dict) else {})
@@ -370,6 +384,6 @@ class WebsiteHarness:
                 if revision!=visitor.revision:action={'type':'stay'}
                 if record_user:self.observe(visitor,{'kind':'conversation','role':'user','content':query[:2000],'event':event})
                 assistant=self.observe(visitor,{'kind':'conversation','role':'assistant','content':text,'objective':str(result.get('objective',''))[:200],'unresolved_question':str(result.get('unresolved_question',''))[:200]})
-                return {'spoken_output':text,'speech_id':assistant.item_id,'action':action,'llm_source':'local-llama.cpp','retrieval_id':None,'development_only':True}
+                return {'spoken_output':text,'speech_id':assistant.item_id,'action':action,'llm_source':'nvidia-nemotron' if intelligence=='nvidia' else 'local-llama.cpp','retrieval_id':None,'development_only':intelligence!='nvidia'}
             finally:
                 if owned:await client.aclose()

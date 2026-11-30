@@ -1,0 +1,14 @@
+[Unit]
+Description=POPS ORB production conversation service
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/Spruked/projects/pops-website-repo
+EnvironmentFile=/home/Spruked/.local/share/pops-production/orb.env
+ExecStart=/usr/bin/python3 -m uvicorn backend.website_orb_host:app --host 127.0.0.1 --port 8001
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
